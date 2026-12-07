@@ -1,0 +1,5 @@
+transaction_date,transaction_type,department,amount_inr,status
+2026-10-01,Office supplies,Operations,2450,Approved
+2026-10-02,Travel reimbursement,Finance,6200,Approved
+2026-10-03,Software subscription,IT Security,4100,Pending review
+2026-10-04,Training expense,HR,1800,Approved

@@ -1,0 +1,55 @@
+{% extends "shared/base.html" %}
+{% block title %}Transaction History – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-bold mb-0">Transaction History</h1>
+    <a href="{{ url_for('banking.statement') }}" class="btn btn-outline-primary btn-sm">Download Statement (CSV)</a>
+  </div>
+
+  <form method="get" class="ds-card p-3 mb-3 row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small">Search Reference / Description</label>
+      <input type="text" name="q" value="{{ q_text }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small">Transaction Type</label>
+      <select name="txn_type" class="form-select form-select-sm">
+        <option value="">All Types</option>
+        <option value="DEPOSIT" {% if txn_type == 'DEPOSIT' %}selected{% endif %}>DEPOSIT</option>
+        <option value="WITHDRAWAL" {% if txn_type == 'WITHDRAWAL' %}selected{% endif %}>WITHDRAWAL</option>
+        <option value="TRANSFER_OUT" {% if txn_type == 'TRANSFER_OUT' %}selected{% endif %}>TRANSFER_OUT</option>
+        <option value="TRANSFER_IN" {% if txn_type == 'TRANSFER_IN' %}selected{% endif %}>TRANSFER_IN</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary btn-sm w-100">Filter</button>
+    </div>
+  </form>
+
+  <div class="ds-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 ds-table align-middle">
+        <thead>
+          <tr><th>Reference</th><th>Timestamp</th><th>Type</th><th>Counterparty</th><th>Description</th><th class="text-end">Amount</th><th class="text-end">Balance After</th></tr>
+        </thead>
+        <tbody>
+          {% for t in pagination.items %}
+          <tr>
+            <td class="ds-mono">{{ t.txn_reference }}</td>
+            <td class="small text-muted">{{ t.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td><span class="badge bg-light text-dark border">{{ t.txn_type }}</span></td>
+            <td class="small ds-mono">{{ t.counterparty_account }}</td>
+            <td class="small">{{ t.description }}</td>
+            <td class="text-end fw-semibold">{{ "{:,.2f}".format(t.amount) }}</td>
+            <td class="text-end small">{{ "{:,.2f}".format(t.balance_after) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No matching transactions found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "shared/base.html" %}
+{% block title %}Administrator Login – DataShield Security{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 460px;">
+  <div class="ds-card p-4">
+    <span class="badge bg-dark mb-2">Security Control Panel</span>
+    <h1 class="h4 fw-bold mb-1">Administrator Sign In</h1>
+    <p class="small text-muted mb-3">Authorized <span class="ds-mono">@tueh.com</span> administrator access for firewall policies, honeytokens, alerts, and audits.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Administrator Email (@tueh.com)</label>
+        <input type="email" name="email" class="form-control" placeholder="admin@tueh.com" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      <button type="submit" class="btn btn-dark w-100">Sign In</button>
+    </form>
+    <hr>
+    <div class="small text-muted">Demo Admin: <span class="ds-mono">admin@tueh.com</span> / <span class="ds-mono">tueh123</span></div>
+  </div>
+</div>
+{% endblock %}

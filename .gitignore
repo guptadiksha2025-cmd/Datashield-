@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Database & Instance
+instance/*.db
+instance/*.sqlite*
+!instance/.gitkeep
+
+# Storage & Logs (keep directory structure)
+storage/originals/*
+storage/quarantine/*
+storage/processed/*
+storage/approved_exports/*
+storage/temporary/*
+!storage/**/.gitkeep
+logs/application/*.log
+logs/security/*.log
+logs/audit/*.log
+!logs/**/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.zip

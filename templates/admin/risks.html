@@ -1,0 +1,49 @@
+{% extends "shared/base.html" %}
+{% block title %}Adaptive Risk & Explainable AI – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <h1 class="h4 fw-bold mb-1">Adaptive Risk Assessments &amp; Explainable AI (XAI)</h1>
+  <p class="small text-muted mb-4">Transparent rule-based risk contributions derived strictly from stored backend evidence (prototype weights 0–100).</p>
+
+  {% for item in assessments %}
+  {% set r = item.obj %}
+  {% set st = item.structured %}
+  <div class="ds-card mb-3">
+    <div class="ds-card-header d-flex flex-wrap justify-content-between align-items-center">
+      <span><span class="ds-mono">{{ r.assessment_code }}</span> &middot; {{ r.actor_code }} ({{ r.actor_role }}) &middot; {{ r.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+      <span class="d-flex gap-2 align-items-center">
+        <span class="badge bg-light text-dark border">Score: {{ r.risk_score }}/100 ({{ r.risk_level }})</span>
+        <span class="badge {% if r.recommended_action=='ALLOW' %}ds-badge-allow{% elif r.recommended_action=='BLOCK' %}ds-badge-block{% else %}ds-badge-warn{% endif %}">{{ r.recommended_action }}</span>
+      </span>
+    </div>
+    <div class="p-3 small">
+      <p class="mb-2"><strong>Summary Narrative:</strong> {{ r.explanation_text }}</p>
+      <div class="row g-2 mb-2 text-muted">
+        <div class="col-md-4"><strong>Action:</strong> {{ st.get('1_action_occurred') }}</div>
+        <div class="col-md-4"><strong>Baseline:</strong> {{ st.get('6_baseline_comparison') }}</div>
+        <div class="col-md-4"><strong>Policies:</strong> {{ st.get('10_matched_policies') }}</div>
+        <div class="col-md-6"><strong>Keystroke Influence:</strong> {{ st.get('9_keystroke_influence') }}</div>
+        <div class="col-md-6"><strong>Analyst Next Step:</strong> {{ st.get('12_analyst_next_step') }}</div>
+      </div>
+      {% if r.contributions %}
+      <table class="table table-sm mb-0 ds-table">
+        <thead><tr><th>Rule ID</th><th>Feature</th><th>Evidence</th><th class="text-end">Contribution</th></tr></thead>
+        <tbody>
+          {% for c in r.contributions %}
+          <tr>
+            <td class="ds-mono">{{ c.rule_id }}</td>
+            <td>{{ c.feature_name }}</td>
+            <td>{{ c.observed_evidence }}</td>
+            <td class="text-end fw-semibold">{{ "{:+.1f}".format(c.risk_contribution) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="ds-card p-4 text-center text-muted">No risk assessments recorded yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

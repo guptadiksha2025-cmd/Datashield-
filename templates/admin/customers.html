@@ -1,0 +1,271 @@
+{% extends "shared/base.html" %}
+{% block title %}Customer Directory – DataShield Admin{% endblock %}
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Header & Toolbar -->
+  <div class="ds-page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge bg-dark mb-1">CLIENT ADMINISTRATION</span>
+      <h1 class="h4 fw-bold mb-0">Customer Directory</h1>
+      <div class="small text-muted">Manage customer profiles, banking details, department routing, assigned specialists, tickets, and login/logout history.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="q" value="{{ search_q }}" class="form-control form-control-sm" style="width:200px;" placeholder="Search name, ID, bank, email...">
+        <select name="department" class="form-select form-select-sm" style="width:165px;" onchange="this.form.submit()">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+          <option value="{{ d }}" {% if dept_filter == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline-primary btn-sm">Filter</button>
+      </form>
+      <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addCustomerDrawer">
+        + Register Customer
+      </button>
+    </div>
+  </div>
+
+  <!-- Collapsible Add Customer Drawer -->
+  <div class="collapse mb-4" id="addCustomerDrawer">
+    <div class="ds-card p-3 border-primary-subtle">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-bold small text-uppercase text-primary">Register New Customer &amp; Auto-Assign Department Specialist</span>
+        <button type="button" class="btn-close btn-sm" data-bs-toggle="collapse" data-bs-target="#addCustomerDrawer"></button>
+      </div>
+      <form method="post" class="row g-2 align-items-end">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add">
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Full Name</label>
+          <input type="text" name="full_name" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Username</label>
+          <input type="text" name="username" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Email</label>
+          <input type="email" name="email" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Bank Name</label>
+          <input type="text" name="bank_name" class="form-control form-control-sm" value="DataShield Bank" required>
+        </div>
+        <div class="col-md-1">
+          <label class="form-label small mb-1">Year</label>
+          <input type="number" name="account_year" class="form-control form-control-sm" value="2026" min="1990" max="2035" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Department</label>
+          <select name="department" class="form-select form-select-sm" required>
+            {% for d in departments %}
+            <option value="{{ d }}">{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-1">
+          <button type="submit" class="btn btn-primary btn-sm w-100">Save</button>
+        </div>
+        <div class="col-md-3">
+          <input type="text" name="phone" class="form-control form-control-sm" placeholder="Phone (+91-...)">
+        </div>
+        <div class="col-md-4">
+          <input type="text" name="address" class="form-control form-control-sm" placeholder="Address">
+        </div>
+        <div class="col-md-2">
+          <select name="account_type" class="form-select form-select-sm">
+            <option value="SAVINGS">SAVINGS</option>
+            <option value="CURRENT">CURRENT</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <input type="password" name="password" class="form-control form-control-sm" placeholder="Password (min 8 chars)" minlength="8" required>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Clean Corporate Customer Table -->
+  <div class="ds-card">
+    <div class="ds-card-header d-flex justify-content-between align-items-center">
+      <span>Registered Customers ({{ customers|length }})</span>
+      <span class="small text-muted">Banking accounts, tickets &amp; department assignments</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 ds-table align-middle ds-tabular">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Bank &amp; Year</th>
+            <th>Department &amp; Specialist</th>
+            <th>Accounts &amp; Tickets</th>
+            <th>Login / Logout Timing</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+          {% set cs = cust_sessions.get(c.customer_code) %}
+          <tr>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                <div class="ds-avatar">{{ c.full_name[:2]|upper }}</div>
+                <div>
+                  <div class="fw-semibold">{{ c.full_name }}</div>
+                  <div class="small text-muted ds-mono">{{ c.customer_code }} &middot; {{ c.email }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="small">
+              <div class="fw-semibold">{{ c.bank_name }}</div>
+              <div class="text-muted">Year: {{ c.account_year }}</div>
+            </td>
+            <td class="small">
+              <span class="badge bg-primary-subtle text-primary">{{ c.department }}</span>
+              <div class="text-muted mt-1">{{ c.assigned_employee.full_name if c.assigned_employee else 'Unassigned' }}</div>
+            </td>
+            <td class="small">
+              {% for acct in c.accounts %}
+              <div><span class="ds-mono">{{ acct.account_number_masked }}</span> ({{ acct.account_type }}): <strong>INR {{ "%.2f"|format(acct.balance) }}</strong></div>
+              {% else %}
+              <div class="text-muted">No account</div>
+              {% endfor %}
+              <div class="mt-1">
+                <a href="{{ url_for('admin.tickets') }}" class="text-decoration-none">Tickets: <strong>{{ c.support_requests|length }}</strong></a>
+              </div>
+            </td>
+            <td class="small ds-mono">
+              {% if cs %}
+                <div>In: {{ cs.started_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                <div class="text-muted">Out: {{ cs.ended_at.strftime('%Y-%m-%d %H:%M:%S') if cs.ended_at else ('Active Now' if cs.is_active else '—') }}</div>
+              {% else %}
+                <span class="text-muted">No session yet</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge {% if c.account_status=='ACTIVE' %}ds-badge-allow{% elif c.account_status=='LOCKED' %}ds-badge-block{% else %}ds-badge-warn{% endif %}">
+                {{ c.account_status }}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="d-flex justify-content-end gap-1">
+                <button type="button" class="btn btn-outline-primary btn-sm"
+                  data-bs-toggle="modal" data-bs-target="#editCustModal"
+                  data-cust-id="{{ c.id }}"
+                  data-cust-code="{{ c.customer_code }}"
+                  data-cust-name="{{ c.full_name }}"
+                  data-cust-bank="{{ c.bank_name }}"
+                  data-cust-year="{{ c.account_year }}"
+                  data-cust-phone="{{ c.phone or '' }}"
+                  data-cust-address="{{ c.address or '' }}"
+                  data-cust-dept="{{ c.department }}"
+                  data-cust-emp="{{ c.assigned_employee_id or 'auto' }}"
+                  data-cust-status="{{ c.account_status }}">
+                  Edit
+                </button>
+                <form method="post" class="d-inline" onsubmit="return confirm('Remove customer {{ c.full_name }}?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="customer_id" value="{{ c.id }}">
+                  <input type="hidden" name="action" value="remove">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No customers match the current filter.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Customer Modal -->
+<div class="modal fade" id="editCustModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <form method="post" class="modal-content">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="edit">
+      <input type="hidden" name="customer_id" id="modalCustId">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold">Edit Customer <span id="modalCustCode" class="ds-mono text-primary"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Full Name</label>
+          <input type="text" name="full_name" id="modalCustName" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Account Status</label>
+          <select name="account_status" id="modalCustStatus" class="form-select form-select-sm">
+            {% for st in ['ACTIVE', 'SUSPENDED', 'LOCKED'] %}
+            <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Bank Name</label>
+          <input type="text" name="bank_name" id="modalCustBank" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Relevant Year</label>
+          <input type="number" name="account_year" id="modalCustYear" class="form-control form-control-sm" min="1990" max="2035" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Department</label>
+          <select name="department" id="modalCustDept" class="form-select form-select-sm" required>
+            {% for d in departments %}
+            <option value="{{ d }}">{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Assigned Department Employee</label>
+          <select name="assigned_employee_id" id="modalCustEmp" class="form-select form-select-sm">
+            <option value="auto">Auto-assign active employee in department</option>
+            {% for emp in employees %}
+            <option value="{{ emp.id }}">{{ emp.full_name }} ({{ emp.department }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Phone</label>
+          <input type="text" name="phone" id="modalCustPhone" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Address</label>
+          <input type="text" name="address" id="modalCustAddress" class="form-control form-control-sm">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save Customer Updates</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const custModal = document.getElementById('editCustModal');
+if (custModal) {
+  custModal.addEventListener('show.bs.modal', (ev) => {
+    const b = ev.relatedTarget;
+    document.getElementById('modalCustId').value = b.dataset.custId;
+    document.getElementById('modalCustCode').textContent = b.dataset.custCode;
+    document.getElementById('modalCustName').value = b.dataset.custName;
+    document.getElementById('modalCustBank').value = b.dataset.custBank;
+    document.getElementById('modalCustYear').value = b.dataset.custYear;
+    document.getElementById('modalCustPhone').value = b.dataset.custPhone;
+    document.getElementById('modalCustAddress').value = b.dataset.custAddress;
+    document.getElementById('modalCustDept').value = b.dataset.custDept;
+    document.getElementById('modalCustEmp').value = b.dataset.custEmp || 'auto';
+    document.getElementById('modalCustStatus').value = b.dataset.custStatus;
+  });
+}
+</script>
+{% endblock %}

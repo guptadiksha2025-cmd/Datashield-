@@ -1,0 +1,108 @@
+{% extends "shared/base.html" %}
+{% block title %}UBA & Keystroke Monitoring – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <h1 class="h4 fw-bold mb-3">User Behaviour Analytics, Sequences, Honey-Tokens &amp; Keystroke Dynamics</h1>
+
+  <div class="ds-card mb-4">
+    <div class="ds-card-header">Behavioural Anomalies &amp; Correlated Sequences</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table">
+        <thead><tr><th>Code</th><th>Actor</th><th>Type</th><th>Expected vs Current</th><th>Baseline Source</th><th>Sequence / Description</th></tr></thead>
+        <tbody>
+          {% for a in anomalies %}
+          <tr>
+            <td class="ds-mono">{{ a.anomaly_code }}</td>
+            <td class="ds-mono small">{{ a.actor_code }}</td>
+            <td class="small fw-semibold">{{ a.anomaly_type }}</td>
+            <td class="small">Expected: {{ a.expected_value }}<br>Current: <strong>{{ a.current_value }}</strong></td>
+            <td class="small">{{ a.baseline_source }} ({{ a.baseline_version }})</td>
+            <td class="small text-muted">{{ a.sequence_pattern or a.description }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No behavioural anomalies recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="ds-card">
+        <div class="ds-card-header">Keystroke Dynamics Samples (Supplementary Evidence)</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 ds-table align-middle">
+            <thead><tr><th>Sample</th><th>Actor</th><th>Dwell / Flight / Speed</th><th>Class</th><th>Analyst Action</th></tr></thead>
+            <tbody>
+              {% for s in ks_samples %}
+              <tr>
+                <td class="ds-mono small">{{ s.sample_code }}</td>
+                <td class="ds-mono small">{{ s.actor_code }}</td>
+                <td class="small">{{ s.mean_dwell_ms }}ms / {{ s.mean_flight_ms }}ms / {{ s.typing_speed_cpm }}cpm</td>
+                <td><span class="badge {% if s.classification=='NORMAL' %}ds-badge-allow{% elif s.classification=='SIGNIFICANT DEVIATION' %}ds-badge-block{% else %}ds-badge-warn{% endif %}">{{ s.classification }}</span></td>
+                <td>
+                  <form method="post" class="d-flex gap-1">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="sample_id" value="{{ s.id }}">
+                    <input type="hidden" name="exclude" value="{{ '0' if s.excluded_by_analyst else '1' }}">
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                      {% if s.excluded_by_analyst %}Restore{% else %}Exclude{% endif %}
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5" class="text-center text-muted py-3">No keystroke samples recorded.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="ds-card">
+        <div class="ds-card-header">Monitored Honey-Tokens &amp; Triggers</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 ds-table">
+            <thead><tr><th>Token</th><th>Type</th><th>Decoy Identifier</th><th>Triggers</th><th>Last Triggered</th></tr></thead>
+            <tbody>
+              {% for h in honey_tokens %}
+              <tr>
+                <td class="ds-mono small">{{ h.token_code }}</td>
+                <td class="small">{{ h.token_type }}</td>
+                <td class="ds-mono small">{{ h.decoy_identifier }}</td>
+                <td class="fw-bold">{{ h.trigger_count }}</td>
+                <td class="small text-muted">{{ h.last_triggered_at.strftime('%Y-%m-%d %H:%M') if h.last_triggered_at else 'Never' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ds-card">
+    <div class="ds-card-header">Active &amp; Recent Sessions</div>
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 ds-table">
+        <thead><tr><th>Session ID</th><th>Actor</th><th>Device / Location</th><th>Actions / API / Exports</th><th>Anomaly Score</th><th>Active</th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td class="ds-mono">{{ s.session_code }}</td>
+            <td class="small ds-mono">{{ s.actor_code }} ({{ s.actor_role }})</td>
+            <td class="small">{{ s.device_id }} &middot; {{ s.location }}</td>
+            <td class="small">{{ s.action_count }} acts / {{ s.api_query_count }} API / {{ s.export_count }} exports</td>
+            <td class="fw-semibold">{{ s.anomaly_score }}</td>
+            <td>{% if s.is_active %}<span class="badge ds-badge-allow">Active</span>{% else %}<span class="badge bg-secondary">Ended</span>{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

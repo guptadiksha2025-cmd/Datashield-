@@ -1,0 +1,46 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ dataset.title }} – DataShield CSV Viewer{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <span class="badge bg-primary mb-1">{{ dataset.department }} &middot; {{ dataset.dataset_code }}</span>
+      <h1 class="h4 fw-bold mb-1">{{ dataset.title }}</h1>
+      <p class="small text-muted mb-0">{{ dataset.description }} &middot; File: <span class="ds-mono">{{ dataset.filename }}</span> ({{ rows|length }} records)</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('employee.datasets') }}" class="btn btn-sm btn-outline-secondary">&larr; All Datasets</a>
+      <a href="{{ url_for('employee.dataset_download', dataset_code=dataset.dataset_code) }}" class="btn btn-sm btn-success">Download CSV (Excel Ready)</a>
+    </div>
+  </div>
+
+  <div class="ds-card">
+    <div class="ds-card-header d-flex justify-content-between align-items-center">
+      <span>Dataset Records</span>
+      <span class="small text-muted">CSV formatted with structured headers</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-striped table-hover mb-0 ds-table align-middle dlp-exempt">
+        <thead>
+          <tr>
+            {% for col in columns %}
+            <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            {% for col in columns %}
+            <td class="small">{{ row.get(col, '') }}</td>
+            {% endfor %}
+          </tr>
+          {% else %}
+          <tr><td colspan="{{ columns|length or 1 }}" class="text-center text-muted py-4">No records in this CSV dataset.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

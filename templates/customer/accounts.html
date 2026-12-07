@@ -1,0 +1,22 @@
+{% extends "shared/base.html" %}
+{% block title %}Accounts – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width: 960px;">
+  <h1 class="h4 fw-bold mb-3">My Synthetic Bank Accounts</h1>
+  <div class="row g-3">
+    {% for a in accounts %}
+    <div class="col-md-6">
+      <div class="ds-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-primary">{{ a.account_type }}</span>
+          <span class="badge ds-badge-allow">{{ a.status }}</span>
+        </div>
+        <div class="ds-kpi-value mb-1">INR {{ "{:,.2f}".format(a.balance) }}</div>
+        <div class="small text-muted mb-3">Account: <span class="ds-mono">{{ a.account_number_masked }}</span> (Full: <span class="ds-mono">{{ a.account_number }}</span>)</div>
+        <div class="small text-muted">IFSC: <span class="ds-mono">{{ a.ifsc_code }}</span> &middot; Branch: {{ a.branch_name }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

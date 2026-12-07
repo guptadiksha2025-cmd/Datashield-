@@ -1,0 +1,135 @@
+{% extends "shared/base.html" %}
+{% block title %}Datasets &amp; Honeytokens – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="ds-page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge bg-dark mb-1">DATA &amp; HONEYTOKEN INVENTORY</span>
+      <h1 class="h4 fw-bold mb-0">Department CSV Datasets &amp; Honeytokens</h1>
+      <div class="small text-muted">Minimum 3 pre-existing CSV datasets per department plus active decoy honeytokens monitored in Security Alerts.</div>
+    </div>
+    <div class="d-flex gap-2">
+      <form method="get" class="d-flex gap-2">
+        <select name="department" class="form-select form-select-sm" style="width:170px;" onchange="this.form.submit()">
+          <option value="">All Departments</option>
+          {% for d in departments %}
+          <option value="{{ d }}" {% if dept_filter == d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addDatasetDrawer">
+        + New CSV Dataset
+      </button>
+    </div>
+  </div>
+
+  <!-- Collapsible Create New Department CSV Dataset -->
+  <div class="collapse mb-4" id="addDatasetDrawer">
+    <div class="ds-card p-3 border-primary-subtle">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="fw-bold small text-uppercase text-primary">Create New Department CSV Dataset</span>
+        <button type="button" class="btn-close btn-sm" data-bs-toggle="collapse" data-bs-target="#addDatasetDrawer"></button>
+      </div>
+      <form method="post" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="add">
+        <div class="col-md-3">
+          <label class="form-label small mb-1">Dataset Title</label>
+          <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g., Q4 Branch Audit Register" required>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small mb-1">Department</label>
+          <select name="department" class="form-select form-select-sm" required>
+            {% for d in departments %}
+            <option value="{{ d }}">{{ d }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label small mb-1">Description</label>
+          <input type="text" name="description" class="form-control form-control-sm" placeholder="Summary of CSV contents">
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button type="submit" class="btn btn-primary btn-sm w-100">Save CSV</button>
+        </div>
+        <div class="col-12">
+          <label class="form-label small mb-1">CSV Content (Header Row + Data Rows)</label>
+          <textarea name="csv_text" rows="3" class="form-control form-control-sm ds-mono" placeholder="ID,Name,Department,Status&#10;1001,Sample Record,Loans,ACTIVE" required></textarea>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Department CSV Datasets Table -->
+  <div class="ds-card mb-4">
+    <div class="ds-card-header">Department Datasets ({{ datasets|length }})</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle">
+        <thead>
+          <tr><th>Code</th><th>Department</th><th>Title &amp; Description</th><th>CSV File</th><th>Rows</th><th>Created</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for ds in datasets %}
+          <tr>
+            <td class="ds-mono fw-semibold">{{ ds.dataset_code }}</td>
+            <td><span class="badge bg-primary-subtle text-primary">{{ ds.department }}</span></td>
+            <td>
+              <div class="fw-semibold small">{{ ds.title }}</div>
+              <div class="small text-muted">{{ ds.description }}</div>
+            </td>
+            <td class="ds-mono small">{{ ds.filename }}</td>
+            <td class="fw-semibold">{{ ds.row_count }}</td>
+            <td class="small text-muted ds-mono">{{ ds.created_at.strftime('%Y-%m-%d') }}</td>
+            <td class="text-end">
+              <form method="post" class="d-inline" onsubmit="return confirm('Delete dataset {{ ds.title }}?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="dataset_id" value="{{ ds.id }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No datasets found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Monitored Honeytokens -->
+  <div class="ds-card">
+    <div class="ds-card-header d-flex justify-content-between align-items-center">
+      <span>Monitored Honeytokens &amp; Decoy Traps</span>
+      <a href="{{ url_for('admin.alerts', category='Honey Token') }}" class="btn btn-sm btn-outline-danger">View Honey Token Alerts &rarr;</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table">
+        <thead><tr><th>Token Code</th><th>Type</th><th>Decoy Label</th><th>Identifier</th><th>Triggers</th><th>Last Triggered</th></tr></thead>
+        <tbody>
+          {% for h in honeytokens %}
+          <tr>
+            <td class="ds-mono fw-semibold">{{ h.token_code }}</td>
+            <td class="small">{{ h.token_type }}</td>
+            <td class="small">{{ h.decoy_label }}</td>
+            <td class="ds-mono small">{{ h.decoy_identifier }}</td>
+            <td><span class="badge {% if h.trigger_count > 0 %}bg-danger{% else %}bg-secondary{% endif %}">{{ h.trigger_count }}</span></td>
+            <td class="small text-muted ds-mono">{{ h.last_triggered_at.strftime('%Y-%m-%d %H:%M:%S') if h.last_triggered_at else 'Never' }}</td>
+          </tr>
+          {% endfor %}
+          {% for p in registry_placements %}
+          <tr>
+            <td class="ds-mono fw-semibold">{{ p.get('token', 'DECOY') }}</td>
+            <td class="small">DATASET_DECOY</td>
+            <td class="small">{{ p.get('dataset_name', p.get('dataset_id', 'Workspace')) }}</td>
+            <td class="ds-mono small">{{ p.get('location', 'Hidden Row') }}</td>
+            <td><span class="badge bg-info text-dark">Active</span></td>
+            <td class="small text-muted">Monitored in DLP</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

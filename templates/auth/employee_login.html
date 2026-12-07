@@ -1,0 +1,59 @@
+{% extends "shared/base.html" %}
+{% block title %}Employee Login – DataShield (@tueh.com){% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 500px;">
+  <div class="ds-card p-4">
+    <span class="badge bg-primary mb-2">Internal Operations &middot; @tueh.com</span>
+    <h1 class="h4 fw-bold mb-1">Employee Workspace Login</h1>
+    <p class="small text-muted mb-3">Sign in with your approved <span class="ds-mono">@tueh.com</span> company email ID.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Employee Email (@tueh.com)</label>
+        <input type="email" name="email" class="form-control" placeholder="aarav@tueh.com" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label small text-muted">Workstation Device ID</label>
+          <input type="text" name="device_id" class="form-control form-control-sm" value="DEV_CORP_WIN_01">
+        </div>
+        <div class="col-6">
+          <label class="form-label small text-muted">Branch Location</label>
+          <input type="text" name="location" class="form-control form-control-sm" value="Mumbai-HQ">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Sign In to Workspace</button>
+    </form>
+    <hr>
+    <details class="mb-3">
+      <summary class="small fw-semibold text-primary" style="cursor:pointer;">Request employee access (@tueh.com)</summary>
+      <form method="post" action="{{ url_for('auth.employee_register') }}" class="mt-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="full_name" class="form-control form-control-sm mb-2" placeholder="Full Name" required>
+        <input type="email" name="email" class="form-control form-control-sm mb-2" placeholder="name@tueh.com" required>
+        <select name="department" class="form-select form-select-sm mb-2" required>
+          <option value="Finance">Finance</option>
+          <option value="HR">HR</option>
+          <option value="IT Security">IT Security</option>
+          <option value="Operations">Operations</option>
+          <option value="Audit">Audit</option>
+        </select>
+        <input type="password" name="password" class="form-control form-control-sm mb-2" minlength="12" placeholder="Password (12+ chars)" required>
+        <button type="submit" class="btn btn-outline-primary btn-sm w-100">Submit for Approval</button>
+      </form>
+    </details>
+    <div class="small text-muted">
+      <strong>Demo @tueh.com Employees:</strong><br>
+      Finance Analyst: <span class="ds-mono">aarav@tueh.com</span> / <span class="ds-mono">Aarav@123</span><br>
+      Branch Manager: <span class="ds-mono">ananya@tueh.com</span> / <span class="ds-mono">Ananya@123</span><br>
+      IT Security: <span class="ds-mono">rohan@tueh.com</span> / <span class="ds-mono">Rohan@123</span><br>
+      Audit Senior: <span class="ds-mono">ishita@tueh.com</span> / <span class="ds-mono">Ishita@123</span><br>
+      Operations CSE: <span class="ds-mono">kabir@tueh.com</span> / <span class="ds-mono">Kabir@123</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

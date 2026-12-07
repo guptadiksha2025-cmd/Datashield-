@@ -1,0 +1,44 @@
+{% extends "shared/base.html" %}
+{% block title %}Fund Transfer – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width: 680px;">
+  <div class="ds-card p-4">
+    <h1 class="h4 fw-bold mb-1">Simulated Fund Transfer</h1>
+    <p class="small text-muted mb-3">Atomic SQLite transfer between synthetic accounts. Overdrafts and duplicate submissions are prevented.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="idempotency_key" value="{{ idem_key }}">
+      <div class="mb-3">
+        <label class="form-label">From Account</label>
+        <select name="from_account_id" class="form-select">
+          {% for a in accounts %}
+            <option value="{{ a.id }}">{{ a.account_type }} ({{ a.account_number_masked }}) — INR {{ "{:,.2f}".format(a.balance) }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Beneficiary / Destination Account Number</label>
+        <input type="text" id="to_account_number" name="to_account_number" class="form-control ds-mono" placeholder="e.g., 409100001002" required>
+        {% if beneficiaries %}
+        <div class="mt-2 d-flex flex-wrap gap-1">
+          {% for b in beneficiaries %}
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('to_account_number').value='{{ b.account_number }}'">
+              Use {{ b.beneficiary_name }} ({{ b.account_number }})
+            </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Amount (INR)</label>
+        <input type="number" step="0.01" min="1" name="amount" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Remarks</label>
+        <input type="text" name="description" class="form-control" value="Simulated Account Transfer">
+      </div>
+      <button type="submit" class="btn btn-primary">Execute Transfer</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

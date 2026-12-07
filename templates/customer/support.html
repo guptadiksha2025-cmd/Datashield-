@@ -1,0 +1,53 @@
+{% extends "shared/base.html" %}
+{% block title %}Customer Support – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width: 920px;">
+  <h1 class="h4 fw-bold mb-3">Customer Support Requests</h1>
+  <div class="row g-4">
+    <div class="col-md-5">
+      <div class="ds-card p-4">
+        <h2 class="h6 fw-bold mb-3">New Support Ticket</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2"><label class="form-label small">Category</label>
+            <select name="category" class="form-select form-select-sm">
+              <option>Account &amp; Balance Inquiry</option>
+              <option>Document Verification</option>
+              <option>Transfer Assistance</option>
+              <option>Security Concern</option>
+            </select>
+          </div>
+          <div class="mb-2"><label class="form-label small">Subject</label><input type="text" name="subject" class="form-control form-control-sm" required></div>
+          <div class="mb-3"><label class="form-label small">Message</label><textarea name="message" rows="4" class="form-control form-control-sm" required></textarea></div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Submit Ticket</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="ds-card">
+        <div class="ds-card-header">My Tickets</div>
+        <div class="list-group list-group-flush">
+          {% for t in tickets %}
+            <div class="list-group-item">
+              <div class="d-flex justify-content-between align-items-center">
+                <strong class="small">{{ t.subject }}</strong>
+                <span class="badge {% if t.status=='OPEN' %}bg-danger{% elif t.status=='IN_PROGRESS' %}bg-warning text-dark{% elif t.status=='RESOLVED' %}bg-success{% else %}bg-secondary{% endif %}">{{ t.status }}</span>
+              </div>
+              <div class="small text-muted ds-mono">{{ t.ticket_code }} &middot; {{ t.category }} &middot; {{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+              <p class="small mb-1 mt-1">{{ t.message }}</p>
+              {% if t.resolution_notes %}
+              <div class="alert alert-success py-1 px-2 small mb-0">
+                <strong>Admin Update:</strong> {{ t.resolution_notes }}
+                {% if t.updated_at %}<span class="text-muted">({{ t.updated_at.strftime('%Y-%m-%d %H:%M') }})</span>{% endif %}
+              </div>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="p-4 text-center text-muted small">No support requests submitted yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

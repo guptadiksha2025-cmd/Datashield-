@@ -1,0 +1,44 @@
+{% extends "shared/base.html" %}
+{% block title %}Beneficiaries – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width: 960px;">
+  <h1 class="h4 fw-bold mb-3">Saved Beneficiaries</h1>
+  <div class="row g-4">
+    <div class="col-md-5">
+      <div class="ds-card p-4">
+        <h2 class="h6 fw-bold mb-3">Add Synthetic Beneficiary</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-2"><label class="form-label small">Beneficiary Name</label><input type="text" name="beneficiary_name" class="form-control form-control-sm" required></div>
+          <div class="mb-2"><label class="form-label small">Account Number</label><input type="text" name="account_number" class="form-control form-control-sm ds-mono" required></div>
+          <div class="mb-2"><label class="form-label small">Bank Name</label><input type="text" name="bank_name" class="form-control form-control-sm" value="DataShield Synthetic Bank"></div>
+          <div class="mb-2"><label class="form-label small">IFSC Code</label><input type="text" name="ifsc_code" class="form-control form-control-sm ds-mono" value="DSBK0001042"></div>
+          <div class="mb-3"><label class="form-label small">Nickname</label><input type="text" name="nickname" class="form-control form-control-sm"></div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Save Beneficiary</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="ds-card">
+        <div class="ds-card-header">Registered Contacts</div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 ds-table">
+            <thead><tr><th>Name</th><th>Account</th><th>Bank / IFSC</th></tr></thead>
+            <tbody>
+              {% for b in beneficiaries %}
+              <tr>
+                <td><strong>{{ b.beneficiary_name }}</strong><div class="small text-muted">{{ b.nickname }}</div></td>
+                <td class="ds-mono">{{ b.account_number }}</td>
+                <td class="small">{{ b.bank_name }}<div class="ds-mono text-muted">{{ b.ifsc_code }}</div></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center text-muted py-4">No beneficiaries added yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

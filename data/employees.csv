@@ -1,0 +1,7 @@
+Employee_ID,Name,Email,Password,Department,Status
+TUEH001,Admin,admin@tueh.com,tueh123,Security Administration,ADMIN
+TUEH002,Aarav Mehta,aarav@tueh.com,Aarav@123,Finance,ACTIVE
+TUEH003,Ananya Shah,ananya@tueh.com,Ananya@123,Finance,ACTIVE
+TUEH004,Rohan Kulkarni,rohan@tueh.com,Rohan@123,IT Security,ACTIVE
+TUEH005,Ishita Patil,ishita@tueh.com,Ishita@123,Audit,ACTIVE
+TUEH006,Kabir Joshi,kabir@tueh.com,Kabir@123,Operations,ACTIVE

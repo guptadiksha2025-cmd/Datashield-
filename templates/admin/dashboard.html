@@ -1,0 +1,217 @@
+{% extends "shared/base.html" %}
+{% block title %}Executive Admin Dashboard – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-0">
+  <!-- Executive Page Header -->
+  <div class="ds-page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-dark">ADMINISTRATOR CONTROL PANEL</span>
+        <span class="badge bg-success-subtle text-success border border-success-subtle">System Operational</span>
+      </div>
+      <h1 class="h4 fw-bold mb-0">DataShield Unified Security &amp; Operations</h1>
+      <div class="small text-muted">Enterprise governance overview across security monitoring, departments, tickets, and live sessions.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 no-print">
+      <a href="{{ url_for('admin.export_operations_csv') }}" class="btn btn-sm btn-outline-success">Export Operations Report (CSV)</a>
+      <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print Executive Brief</button>
+      <a href="{{ url_for('admin.alerts') }}" class="btn btn-sm btn-danger">Security Alerts ({{ stats.open_alerts }})</a>
+    </div>
+  </div>
+
+  <!-- Summary KPI Strip (No Graphs) -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+      <div class="ds-kpi h-100">
+        <div class="ds-kpi-label">Registered Personnel</div>
+        <div class="ds-kpi-val">{{ stats.total_employees }} <span class="fs-6 fw-normal text-muted">Emp</span> / {{ stats.total_customers }} <span class="fs-6 fw-normal text-muted">Cust</span></div>
+        <div class="small text-muted mt-1">Department-assigned directory</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="ds-kpi ds-kpi-danger h-100">
+        <div class="ds-kpi-label">Open Security Alerts</div>
+        <div class="ds-kpi-val text-danger">{{ stats.open_alerts }}</div>
+        <div class="small text-muted mt-1">{{ stats.total_alerts }} total centralized events</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="ds-kpi ds-kpi-warn h-100">
+        <div class="ds-kpi-label">Open Customer Tickets</div>
+        <div class="ds-kpi-val text-warning">{{ stats.open_tickets }}</div>
+        <div class="small text-muted mt-1">Real-time Customer Portal sync</div>
+      </div>
+    </div>
+    <div class="col-md-3 col-6">
+      <div class="ds-kpi ds-kpi-success h-100">
+        <div class="ds-kpi-label">Datasets &amp; Policy Enforcement</div>
+        <div class="ds-kpi-val">{{ stats.total_datasets }} <span class="fs-6 fw-normal text-muted">CSV</span> &middot; {{ stats.total_blocked }} <span class="fs-6 fw-normal text-muted">Blocked</span></div>
+        <div class="small text-muted mt-1">{{ stats.pending_approvals }} pending export approval(s)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Department Operations & Staffing Matrix -->
+  <div class="ds-card mb-4">
+    <div class="ds-card-header d-flex justify-content-between align-items-center">
+      <span>Department Staffing &amp; Workload Matrix (8 Departments)</span>
+      <div class="d-flex gap-2 no-print">
+        <a href="{{ url_for('admin.employees') }}" class="btn btn-sm btn-outline-primary">Manage Employees</a>
+        <a href="{{ url_for('admin.customers') }}" class="btn btn-sm btn-outline-primary">Manage Customers</a>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle ds-tabular">
+        <thead>
+          <tr>
+            <th>Department</th>
+            <th class="text-center">Active Employees</th>
+            <th class="text-center">Assigned Customers</th>
+            <th class="text-center">Open Tickets</th>
+            <th class="text-center">CSV Datasets</th>
+            <th class="text-end no-print">Quick View</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in dept_summary %}
+          <tr>
+            <td class="fw-semibold">{{ row.department }}</td>
+            <td class="text-center"><span class="badge bg-light text-dark border">{{ row.employees }}</span></td>
+            <td class="text-center">{{ row.customers }}</td>
+            <td class="text-center">
+              <span class="badge {% if row.open_tickets > 0 %}bg-warning text-dark{% else %}bg-light text-muted border{% endif %}">{{ row.open_tickets }}</span>
+            </td>
+            <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ row.datasets }}</span></td>
+            <td class="text-end no-print">
+              <a href="{{ url_for('admin.employees', department=row.department) }}" class="btn btn-link btn-sm py-0 text-decoration-none">Staff</a>
+              <a href="{{ url_for('admin.customers', department=row.department) }}" class="btn btn-link btn-sm py-0 text-decoration-none">Customers</a>
+              <a href="{{ url_for('admin.datasets', department=row.department) }}" class="btn btn-link btn-sm py-0 text-decoration-none">Datasets</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Latest Centralized Security Alerts -->
+    <div class="col-xl-7">
+      <div class="ds-card h-100">
+        <div class="ds-card-header d-flex justify-content-between align-items-center">
+          <span>Latest Centralized Security Alerts</span>
+          <a href="{{ url_for('admin.alerts') }}" class="btn btn-sm btn-outline-danger no-print">Open Security Alerts &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0 ds-table align-middle ds-tabular">
+            <thead>
+              <tr><th>Category</th><th>Alert</th><th>User / Session</th><th>Timestamp</th><th>Severity</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for a in recent_alerts %}
+              <tr>
+                <td><span class="badge bg-dark">{{ a.category or a.alert_type }}</span></td>
+                <td>
+                  <div class="fw-semibold small">{{ a.title }}</div>
+                  <div class="small text-muted text-truncate" style="max-width: 240px;">{{ a.description }}</div>
+                </td>
+                <td class="small ds-mono">{{ a.affected_user or a.actor_code }}</td>
+                <td class="small text-muted ds-mono">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>
+                  <span class="badge {% if a.severity=='CRITICAL' %}bg-danger{% elif a.severity=='HIGH' %}bg-warning text-dark{% elif a.severity=='MEDIUM' %}bg-info text-dark{% else %}bg-secondary{% endif %}">{{ a.severity }}</span>
+                </td>
+                <td>
+                  <span class="badge {% if a.status=='OPEN' %}bg-danger-subtle text-danger{% elif a.status=='REVIEWED' %}bg-warning-subtle text-dark{% else %}bg-success-subtle text-success{% endif %}">{{ a.status }}</span>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No security alerts recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Synchronized Customer Tickets -->
+    <div class="col-xl-5">
+      <div class="ds-card h-100">
+        <div class="ds-card-header d-flex justify-content-between align-items-center">
+          <span>Recent Customer Support Tickets</span>
+          <a href="{{ url_for('admin.tickets') }}" class="btn btn-sm btn-outline-primary no-print">Manage Tickets &rarr;</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0 ds-table align-middle ds-tabular">
+            <thead>
+              <tr><th>Ticket</th><th>Customer</th><th>Submitted</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for t in recent_tickets %}
+              <tr>
+                <td>
+                  <div class="fw-semibold small ds-mono">{{ t.ticket_code }}</div>
+                  <div class="small">{{ t.subject }}</div>
+                </td>
+                <td class="small">
+                  {% if t.customer %}{{ t.customer.full_name }}<div class="text-muted">{{ t.customer.department }}</div>{% else %}—{% endif %}
+                </td>
+                <td class="small text-muted ds-mono">{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                  <span class="badge {% if t.status=='OPEN' %}bg-danger{% elif t.status=='IN_PROGRESS' %}bg-warning text-dark{% elif t.status=='RESOLVED' %}bg-success{% else %}bg-secondary{% endif %}">{{ t.status }}</span>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-4">No customer tickets submitted yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real Login & Logout Timings -->
+  <div class="ds-card">
+    <div class="ds-card-header d-flex justify-content-between align-items-center">
+      <span>Actual Employee &amp; Customer Login / Logout Timings</span>
+      <span class="small text-muted">Recorded from live authentication sessions</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle ds-tabular">
+        <thead>
+          <tr><th>Session ID</th><th>Portal</th><th>User Code</th><th>Login Time</th><th>Logout Time</th><th>Device / Location</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for s in recent_sessions %}
+          <tr>
+            <td class="ds-mono small">{{ s.session_code }}</td>
+            <td><span class="badge bg-light text-dark border">{{ s.actor_type }}</span></td>
+            <td class="ds-mono fw-semibold">{{ s.actor_code }}</td>
+            <td class="small ds-mono">{{ s.started_at.strftime('%Y-%m-%d %H:%M:%S') if s.started_at else '—' }}</td>
+            <td class="small ds-mono">
+              {% if s.ended_at %}
+                {{ s.ended_at.strftime('%Y-%m-%d %H:%M:%S') }}
+              {% elif s.is_active %}
+                <span class="badge bg-success-subtle text-success">Active Session</span>
+              {% else %}
+                —
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ s.device_id }} &middot; {{ s.location }}</td>
+            <td>
+              {% if s.is_active %}
+                <span class="badge bg-success">ACTIVE</span>
+              {% else %}
+                <span class="badge bg-secondary">SIGNED OUT</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No authentication sessions recorded yet. Sign in as an employee or customer to see live login/logout timings.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

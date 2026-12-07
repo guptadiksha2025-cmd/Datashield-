@@ -1,0 +1,46 @@
+{% extends "shared/base.html" %}
+{% block title %}Export Approvals Queue – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <h1 class="h4 fw-bold mb-1">High-Risk Export &amp; Operation Approval Queue</h1>
+  <p class="small text-muted mb-4">Approving an export automatically triggers a mandatory security recheck before any export file is generated.</p>
+
+  <div class="ds-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 ds-table align-middle">
+        <thead><tr><th>Approval ID</th><th>Requester</th><th>Resource &amp; Dest</th><th>Records / Risk</th><th>Status</th><th>Decision &amp; Reason</th></tr></thead>
+        <tbody>
+          {% for a in approvals %}
+          <tr>
+            <td class="ds-mono">{{ a.approval_code }}<div class="small text-muted">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</div></td>
+            <td class="small ds-mono">{{ a.requester_code }} ({{ a.requester_role }})</td>
+            <td class="small"><strong>{{ a.resource_ref }}</strong><div class="ds-mono text-muted">&rarr; {{ a.destination }}</div><div class="text-muted">{{ a.explanation[:160] }}...</div></td>
+            <td class="small">{{ a.record_count }} rec<br>Risk: <strong>{{ a.risk_score }}</strong></td>
+            <td><span class="badge {% if a.status=='APPROVED' %}ds-badge-allow{% elif a.status=='PENDING' %}ds-badge-approval{% else %}ds-badge-block{% endif %}">{{ a.status }}</span></td>
+            <td style="min-width: 260px;">
+              {% if a.status == 'PENDING' %}
+              <form method="post" action="{{ url_for('approvals.decide', approval_code=a.approval_code) }}" class="d-flex flex-column gap-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="reason" class="form-control form-control-sm" placeholder="Review note / justification..." required>
+                <div class="d-flex gap-1">
+                  <button type="submit" name="decision" value="APPROVE" class="btn btn-success btn-sm flex-grow-1">Approve &amp; Recheck</button>
+                  <button type="submit" name="decision" value="REJECT" class="btn btn-danger btn-sm flex-grow-1">Reject</button>
+                </div>
+              </form>
+              {% else %}
+                <div class="small">By <span class="ds-mono">{{ a.approver_code }}</span>: {{ a.decision_reason }}</div>
+                {% if a.status == 'APPROVED' and a.export_filename %}
+                  <a href="{{ url_for('approvals.download_approved_export', approval_code=a.approval_code) }}" class="btn btn-outline-success btn-sm mt-1">Download Approved Export</a>
+                {% endif %}
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-4">No approval requests are currently pending.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

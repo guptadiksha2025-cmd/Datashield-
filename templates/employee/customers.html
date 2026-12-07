@@ -1,0 +1,47 @@
+{% extends "shared/base.html" %}
+{% block title %}Department Customers – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-0">{{ employee.department }} Department Customer Directory</h1>
+      <span class="small text-muted">Showing only customers registered for or assigned to the <strong>{{ employee.department }}</strong> department.</span>
+    </div>
+    <span class="badge bg-primary">{{ customers|length }} Assigned / Matching Customer(s)</span>
+  </div>
+  {% if honey_alert %}
+    <div class="alert alert-warning">{{ honey_alert }}</div>
+  {% endif %}
+  <form method="get" class="ds-card p-3 mb-3 d-flex gap-2">
+    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search customer name, ID (e.g. CUST_1001), bank, or email...">
+    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+  </form>
+  <div class="ds-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0 ds-table align-middle dlp-exempt">
+        <thead>
+          <tr><th>Customer ID</th><th>Name &amp; Bank</th><th>Department</th><th>Assigned Employee</th><th>Accounts</th><th>Tickets</th><th>Documents</th></tr>
+        </thead>
+        <tbody>
+          {% for c in customers %}
+          <tr>
+            <td class="ds-mono fw-semibold">{{ c.customer_code }}</td>
+            <td>
+              <div class="fw-semibold">{{ c.full_name }}</div>
+              <div class="small text-muted">{{ c.bank_name }} ({{ c.account_year }}) &middot; {{ c.email }}</div>
+            </td>
+            <td><span class="badge bg-primary-subtle text-primary">{{ c.department }}</span></td>
+            <td class="small">{{ c.assigned_employee.full_name if c.assigned_employee else 'Unassigned' }}</td>
+            <td class="small">{% for a in c.accounts %}<span class="ds-mono">{{ a.account_number_masked }}</span> ({{ a.account_type }}){% if not loop.last %}, {% endif %}{% endfor %}</td>
+            <td class="small">{{ c.support_requests|length }} ticket(s)</td>
+            <td class="small">{{ c.documents|length }} file(s)</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No customers found in the {{ employee.department }} department.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

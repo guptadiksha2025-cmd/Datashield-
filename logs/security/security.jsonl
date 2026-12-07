@@ -1,0 +1,3 @@
+{"timestamp": "2026-12-03T09:12:55.071174", "event_code": "FW_F40ADDE4FE", "assessment_code": "RSK_1206C881D4", "actor_code": "CUST_1001", "operation": "DOCUMENT_SCAN", "decision": "ALLOW", "risk_score": 0.0, "matched_policies": []}
+{"timestamp": "2026-12-03T09:12:55.163339", "event_code": "FW_EBFEAF3B92", "assessment_code": "RSK_3FA7D537FB", "actor_code": "CUST_1002", "operation": "DOCUMENT_SCAN", "decision": "ALLOW", "risk_score": 0.0, "matched_policies": []}
+{"timestamp": "2026-12-03T09:12:55.211731", "event_code": "FW_82E7D0C8FA", "assessment_code": "RSK_9B544F0AA9", "actor_code": "CUST_1001", "operation": "DOCUMENT_SCAN", "decision": "BLOCK", "risk_score": 55.0, "matched_policies": ["POL_11"]}

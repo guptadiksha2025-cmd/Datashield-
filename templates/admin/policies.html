@@ -1,0 +1,126 @@
+{% extends "shared/base.html" %}
+{% block title %}Firewall Policies (12) – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="ds-page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge bg-dark mb-1">SECURITY GOVERNANCE</span>
+      <h1 class="h4 fw-bold mb-0">Firewall Policies &amp; Simplified Keystroke Review</h1>
+      <div class="small text-muted">Database-driven firewall rules and essential consented keystroke deviation checks.</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.simulator') }}" class="btn btn-sm btn-outline-primary">Attack Simulator</a>
+      <a href="{{ url_for('admin.settings') }}" class="btn btn-sm btn-outline-dark">System Settings</a>
+      <a href="{{ url_for('admin.audit') }}" class="btn btn-sm btn-outline-secondary">Audit Trail</a>
+    </div>
+  </div>
+
+  <div class="ds-card mb-4">
+    <div class="ds-card-header">Configured Firewall Policies</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle">
+        <thead><tr><th>#</th><th>Code &amp; Name</th><th>Priority</th><th>Action</th><th>Max Records</th><th>Enabled</th><th>Mandatory</th><th class="text-end">Save</th></tr></thead>
+        <tbody>
+          {% for p in policies %}
+          <tr>
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="policy_id" value="{{ p.id }}">
+              <td class="fw-bold">{{ p.policy_number }}</td>
+              <td>
+                <div class="fw-semibold small"><span class="ds-mono">{{ p.policy_code }}</span> &middot; {{ p.name }}</div>
+                <div class="text-muted small">{{ p.description }}</div>
+              </td>
+              <td style="width: 90px;"><input type="number" name="priority" value="{{ p.priority }}" min="1" class="form-control form-control-sm"></td>
+              <td style="width: 170px;">
+                <select name="action" class="form-select form-select-sm">
+                  {% for act in ['ALLOW', 'WARN', 'REQUIRE_APPROVAL', 'RESTRICT', 'BLOCK'] %}
+                    <option value="{{ act }}" {% if p.action == act %}selected{% endif %}>{{ act }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td style="width: 110px;"><input type="number" name="max_record_count" value="{{ p.max_record_count or '' }}" class="form-control form-control-sm" placeholder="—"></td>
+              <td>
+                <select name="enabled" class="form-select form-select-sm">
+                  <option value="1" {% if p.enabled %}selected{% endif %}>Enabled</option>
+                  <option value="0" {% if not p.enabled %}selected{% endif %}>Disabled</option>
+                </select>
+              </td>
+              <td>{% if p.is_mandatory %}<span class="badge bg-dark">Mandatory</span>{% else %}<span class="small text-muted">Standard</span>{% endif %}</td>
+              <td class="text-end"><button type="submit" class="btn btn-primary btn-sm">Update (v{{ p.version }})</button></td>
+            </form>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ds-card">
+    <div class="ds-card-header">Recent Application Firewall Decisions</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table">
+        <thead><tr><th>Event ID</th><th>Time</th><th>Actor</th><th>Endpoint</th><th>Op / Dest</th><th>Decision</th><th>Risk</th><th>Matched Policies</th></tr></thead>
+        <tbody>
+          {% for ev in fw_events %}
+          <tr>
+            <td class="ds-mono">{{ ev.event_code }}</td>
+            <td class="small text-muted">{{ ev.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="small ds-mono">{{ ev.actor_code }} ({{ ev.actor_role }})</td>
+            <td class="small ds-mono">{{ ev.endpoint }}</td>
+            <td class="small">{{ ev.operation }} &rarr; {{ ev.destination }} ({{ ev.record_count }})</td>
+            <td><span class="badge {% if ev.decision=='ALLOW' %}ds-badge-allow{% elif ev.decision=='BLOCK' %}ds-badge-block{% else %}ds-badge-warn{% endif %}">{{ ev.decision }}</span></td>
+            <td class="fw-semibold">{{ ev.risk_score }}</td>
+            <td class="small ds-mono">{{ ev.matched_policy_codes_json }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-muted py-3">No firewall events recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Simplified Consented Keystroke Verification Review -->
+  <div class="ds-card mt-4">
+    <div class="ds-card-header d-flex justify-content-between align-items-center">
+      <span>Recent Consented Keystroke Timing Checks</span>
+      <span class="small text-muted">Essential timing rhythm only (no raw text stored)</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle">
+        <thead><tr><th>Sample</th><th>Employee</th><th>Typing Rhythm</th><th>Status</th><th>Time</th><th class="text-end">Action</th></tr></thead>
+        <tbody>
+          {% for ks in ks_samples %}
+          <tr>
+            <td class="ds-mono small">{{ ks.sample_code }}</td>
+            <td class="ds-mono small fw-semibold">{{ ks.actor_code }}</td>
+            <td class="small">{{ "%.0f"|format(ks.mean_hold_ms) }} ms hold &middot; Deviation {{ "%.2f"|format(ks.deviation_score) }}</td>
+            <td>
+              {% if ks.excluded_by_analyst %}
+                <span class="badge bg-secondary">Excluded</span>
+              {% elif ks.anomaly_flag %}
+                <span class="badge bg-warning text-dark">Deviation Flag</span>
+              {% else %}
+                <span class="badge bg-success-subtle text-success">Normal</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted ds-mono">{{ ks.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="text-end">
+              <form method="post" action="{{ url_for('admin.behaviour') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="sample_id" value="{{ ks.id }}">
+                <input type="hidden" name="exclude" value="{{ '0' if ks.excluded_by_analyst else '1' }}">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">{{ 'Restore' if ks.excluded_by_analyst else 'Exclude' }}</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="text-center text-muted py-3">No keystroke samples recorded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

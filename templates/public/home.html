@@ -1,0 +1,70 @@
+{% extends "shared/base.html" %}
+{% block layout_body %}
+<section class="ds-hero">
+  <div class="container px-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge bg-primary mb-3">Institutional Banking, Honeytoken DLP &amp; Adaptive AI Protection</span>
+        <h1 class="display-6 fw-bold mb-3">DataShield</h1>
+        <p class="lead text-white-50 mb-4">
+          Unified digital banking with an integrated 12-policy application firewall, @tueh.com domain-controlled DLP
+          honeytokens, 120-signature prompt-injection detection, UBA + keystroke dynamics, and gated AI document analysis.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('auth.unified_login') }}" class="btn btn-primary px-4">Login</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="bg-white text-dark rounded-3 p-4 shadow-sm">
+          <h2 class="h6 text-uppercase text-muted fw-bold mb-3">Demonstration Portal Access (@tueh.com)</h2>
+          <div class="small">
+            <div class="mb-2"><strong>Security Admin:</strong> <span class="ds-mono">admin@tueh.com</span> / <span class="ds-mono">tueh123</span></div>
+            <div class="mb-2"><strong>Finance Analyst:</strong> <span class="ds-mono">aarav@tueh.com</span> / <span class="ds-mono">Aarav@123</span></div>
+            <div class="mb-2"><strong>Branch Manager (Finance):</strong> <span class="ds-mono">ananya@tueh.com</span> / <span class="ds-mono">Ananya@123</span></div>
+            <div class="mb-2"><strong>IT Security Analyst:</strong> <span class="ds-mono">rohan@tueh.com</span> / <span class="ds-mono">Rohan@123</span></div>
+            <div class="mb-2"><strong>Audit Senior Analyst:</strong> <span class="ds-mono">ishita@tueh.com</span> / <span class="ds-mono">Ishita@123</span></div>
+            <div class="mb-2"><strong>Operations CSE:</strong> <span class="ds-mono">kabir@tueh.com</span> / <span class="ds-mono">Kabir@123</span></div>
+            <div><strong>Customer Demo:</strong> <span class="ds-mono">aarav</span> / <span class="ds-mono">Customer@1234</span></div>
+          </div>
+          <hr>
+          <p class="small text-muted mb-0">
+            All accounts, balances, datasets, and financial records in this prototype are strictly synthetic demonstration data.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5 px-4">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="ds-card p-4 h-100">
+        <h3 class="h5 fw-bold mb-2">Customer &amp; Employee Banking</h3>
+        <p class="text-muted small mb-0">
+          Manage savings and current accounts, execute atomic transfers, track beneficiaries, download CSV statements,
+          inspect documents, and query the AI Security Gateway with fail-closed enforcement.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="ds-card p-4 h-100">
+        <h3 class="h5 fw-bold mb-2">Honeytokens &amp; Domain DLP</h3>
+        <p class="text-muted small mb-0">
+          Department-isolated domain datasets with selection &amp; edit-triggered honeytokens, private profile datasets
+          with hidden data-derived canaries, rotating security gates, and 5-minute incident locks.
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="ds-card p-4 h-100">
+        <h3 class="h5 fw-bold mb-2">12-Policy Firewall &amp; 120-Rule Scanner</h3>
+        <p class="text-muted small mb-0">
+          Twelve database-driven policies, UBA baselines, keystroke dynamics, explainable XAI risk scoring,
+          120-signature prompt scanner, line-level document classifier (incl. OCR), and 24-scenario simulator.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

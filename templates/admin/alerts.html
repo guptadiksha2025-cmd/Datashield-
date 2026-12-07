@@ -1,0 +1,178 @@
+{% extends "shared/base.html" %}
+{% block title %}Centralized Security Alerts – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="ds-page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge bg-danger mb-1">SECURITY OPERATIONS CENTER</span>
+      <h1 class="h4 fw-bold mb-0">Centralized Security Alerts</h1>
+      <div class="small text-muted">
+        Unified monitoring console integrating Prompt Injection, Honey Token, Firewall, and User Behaviour alerts (latest first).
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('admin.alerts') }}" class="btn btn-sm btn-outline-secondary">Reset Filters</a>
+      <a href="{{ url_for('admin.export_operations_csv') }}" class="btn btn-sm btn-outline-success">Export CSV</a>
+    </div>
+  </div>
+
+  <!-- 4 Category Open Counts -->
+  <div class="row g-3 mb-3">
+    {% for cat in categories %}
+    <div class="col-md-3 col-6">
+      <a href="{{ url_for('admin.alerts', category=cat) }}" class="text-decoration-none">
+        <div class="ds-kpi {% if counts.get(cat, 0) > 0 %}ds-kpi-danger{% else %}ds-kpi-success{% endif %} h-100">
+          <div class="ds-kpi-label">{{ cat }} (Open)</div>
+          <div class="ds-kpi-val {% if counts.get(cat, 0) > 0 %}text-danger{% else %}text-success{% endif %}">{{ counts.get(cat, 0) }}</div>
+          <div class="small text-muted mt-1">Click to filter category</div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Filter Bar -->
+  <form method="get" class="ds-card p-3 mb-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Category</label>
+        <select name="category" class="form-select form-select-sm">
+          <option value="">All 4 Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat }}" {% if category_f == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Severity</label>
+        <select name="severity" class="form-select form-select-sm">
+          <option value="">All Severities</option>
+          {% for sev in ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] %}
+          <option value="{{ sev }}" {% if severity_f == sev %}selected{% endif %}>{{ sev }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold mb-1">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          {% for st in ['OPEN', 'REVIEWED', 'RESOLVED'] %}
+          <option value="{{ st }}" {% if status_f == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Date</label>
+        <input type="date" name="date" value="{{ date_f }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm w-100">Apply Filters</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Unified Alerts Table -->
+  <div class="ds-card mb-4">
+    <div class="ds-card-header d-flex justify-content-between align-items-center">
+      <span>Security Alerts Queue ({{ alerts|length }} shown)</span>
+      <span class="small text-muted">Latest first &middot; Automatic 60s deduplication enabled</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle">
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th>Alert &amp; Reason / Source</th>
+            <th>Affected User / Session</th>
+            <th>Date &amp; Time</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th class="text-end" style="min-width: 220px;">Admin Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in alerts %}
+          <tr>
+            <td>
+              <span class="badge {% if a.category=='Honey Token' %}bg-danger{% elif a.category=='Prompt Injection' %}bg-warning text-dark{% elif a.category=='Firewall' %}bg-dark{% else %}bg-primary{% endif %}">
+                {{ a.category or a.alert_type }}
+              </span>
+              <div class="small ds-mono text-muted mt-1">{{ a.alert_code }}</div>
+            </td>
+            <td style="max-width: 340px;">
+              <div class="fw-semibold small">{{ a.title }}</div>
+              <div class="small text-muted">{{ a.description }}</div>
+              {% if a.source or a.action_taken %}
+              <div class="small text-secondary mt-1">
+                {% if a.source %}<span>Source: <span class="ds-mono">{{ a.source }}</span></span>{% endif %}
+                {% if a.action_taken %} &middot; <span>Action: <strong>{{ a.action_taken }}</strong></span>{% endif %}
+              </div>
+              {% endif %}
+              {% if a.review_notes %}
+              <div class="small text-success mt-1">Note ({{ a.reviewer_code or 'Admin' }}): {{ a.review_notes }}</div>
+              {% endif %}
+            </td>
+            <td class="small">
+              <div class="fw-semibold">{{ a.affected_user or a.actor_code }}</div>
+              {% if a.session_code %}
+              <div class="ds-mono text-muted">Session: {{ a.session_code }}</div>
+              {% endif %}
+            </td>
+            <td class="small ds-mono text-muted">{{ a.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td>
+              <span class="badge {% if a.severity=='CRITICAL' %}bg-danger{% elif a.severity=='HIGH' %}bg-warning text-dark{% elif a.severity=='MEDIUM' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                {{ a.severity }}
+              </span>
+            </td>
+            <td>
+              <span class="badge {% if a.status=='OPEN' %}bg-danger-subtle text-danger{% elif a.status=='REVIEWED' %}bg-warning-subtle text-dark{% else %}bg-success-subtle text-success{% endif %}">
+                {{ a.status }}
+              </span>
+            </td>
+            <td class="text-end">
+              <form method="post" class="d-flex flex-column gap-1 align-items-end">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="alert_id" value="{{ a.id }}">
+                <input type="text" name="review_notes" class="form-control form-control-sm" placeholder="Optional review note" value="{{ a.review_notes or '' }}">
+                <div class="d-flex gap-1">
+                  {% if a.status != 'REVIEWED' and a.status != 'RESOLVED' %}
+                  <button type="submit" name="action" value="mark_reviewed" class="btn btn-outline-primary btn-sm">Mark Reviewed</button>
+                  {% endif %}
+                  {% if a.status != 'RESOLVED' %}
+                  <button type="submit" name="action" value="mark_resolved" class="btn btn-success btn-sm">Mark Resolved</button>
+                  {% else %}
+                  <span class="small text-muted">Resolved {{ a.resolved_at.strftime('%m-%d %H:%M') if a.resolved_at else '' }}</span>
+                  {% endif %}
+                </div>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No security alerts match the selected filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DLP Lock Release Panel -->
+  <div class="ds-card p-3">
+    <div class="fw-bold small text-uppercase text-muted mb-2">Incident Lock Release (Honeytoken / DLP Lock)</div>
+    <form method="post" class="row g-2 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="unlock_dlp">
+      <div class="col-md-4">
+        <label class="form-label small mb-1">Locked Employee Email</label>
+        <input type="email" name="unlock_email" class="form-control form-control-sm" placeholder="employee@tueh.com" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small mb-1">Incident Unlock Code</label>
+        <input type="text" name="unlock_code" class="form-control form-control-sm ds-mono" placeholder="UNLK-XXXXXX" required>
+      </div>
+      <div class="col-md-4">
+        <button type="submit" class="btn btn-warning btn-sm">Release DLP Account Lock</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

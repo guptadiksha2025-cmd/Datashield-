@@ -1,0 +1,39 @@
+{% extends "shared/base.html" %}
+{% block title %}My Department CSV Datasets – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-1">{{ employee.department }} Department Datasets</h1>
+      <p class="small text-muted mb-0">Assigned department datasets ready to inspect online or download in Excel-compatible CSV format.</p>
+    </div>
+    <a href="{{ url_for('employee.dashboard') }}" class="btn btn-sm btn-outline-secondary">&larr; Back to Dashboard</a>
+  </div>
+
+  <div class="row g-3">
+    {% for ds in datasets %}
+    <div class="col-md-4">
+      <div class="ds-card p-3 h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-primary">{{ ds.department }}</span>
+            <span class="ds-mono small text-muted">{{ ds.dataset_code }}</span>
+          </div>
+          <h2 class="h6 fw-bold mb-1">{{ ds.title }}</h2>
+          <p class="small text-muted mb-2">{{ ds.description }}</p>
+          <div class="small ds-mono text-secondary mb-3">
+            File: {{ ds.filename }} &middot; <strong>{{ ds.row_count }}</strong> records
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('employee.dataset_view', dataset_code=ds.dataset_code) }}" class="btn btn-primary btn-sm flex-fill">View Records</a>
+          <a href="{{ url_for('employee.dataset_download', dataset_code=ds.dataset_code) }}" class="btn btn-outline-success btn-sm">Download CSV</a>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="alert alert-info">No datasets found for {{ employee.department }}.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

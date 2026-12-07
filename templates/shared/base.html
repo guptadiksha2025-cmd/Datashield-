@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}DataShield Bank – Enterprise Banking, DLP &amp; Adaptive Security{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/datashield.css') }}" rel="stylesheet">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg ds-navbar sticky-top">
+  <div class="container-fluid px-3 px-lg-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('public.home') }}">
+      <span class="badge bg-primary">DS</span>
+      <span>DataShield</span>
+    </a>
+    <button class="navbar-toggler bg-light" type="button" data-bs-toggle="collapse" data-bs-target="#dsNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="dsNav">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 flex-wrap">
+        {% if not current_actor %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.home') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.about') }}">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.services') }}">Services</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('public.contact') }}">Contact</a></li>
+        {% elif actor_type == 'CUSTOMER' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('customer.dashboard') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('banking.accounts') }}">Accounts</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('banking.transfer') }}">Transfer</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('customer.documents') }}">My Documents</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('customer.support') }}">Tickets</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('customer.notifications') }}">Notifications</a></li>
+        {% elif actor_type == 'EMPLOYEE' %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('employee.dashboard') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('employee.datasets') }}">My Datasets</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dlp.domain_workspace') }}">Domain Workspace</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('employee.customers') }}">Customers</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dlp.document_scanner_page') }}">Line Classifier</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('employee.keystroke_exercise') }}">Keystroke</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('employee.exports') }}">Exports</a></li>
+          {% if 'approve_exports' in actor_permissions %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('approvals.queue') }}">Approvals</a></li>
+          {% endif %}
+        {% elif actor_type == 'ADMIN' %}
+          <li class="nav-item d-none d-lg-flex align-items-center">
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-semibold">
+              Corporate Security &amp; Administration Console
+            </span>
+          </li>
+          <li class="nav-item d-lg-none"><a class="nav-link" href="{{ url_for('admin.dashboard') }}">Dashboard</a></li>
+          <li class="nav-item d-lg-none"><a class="nav-link" href="{{ url_for('admin.alerts') }}">Security Alerts</a></li>
+          <li class="nav-item d-lg-none"><a class="nav-link" href="{{ url_for('admin.employees') }}">Employees</a></li>
+          <li class="nav-item d-lg-none"><a class="nav-link" href="{{ url_for('admin.customers') }}">Customers</a></li>
+          <li class="nav-item d-lg-none"><a class="nav-link" href="{{ url_for('admin.tickets') }}">Tickets</a></li>
+          <li class="nav-item d-lg-none"><a class="nav-link" href="{{ url_for('admin.datasets') }}">Datasets</a></li>
+          <li class="nav-item d-lg-none"><a class="nav-link" href="{{ url_for('dlp.document_scanner_page') }}">Line Classifier</a></li>
+          <li class="nav-item d-lg-none"><a class="nav-link" href="{{ url_for('admin.policies') }}">Policies</a></li>
+        {% endif %}
+      </ul>
+      <div class="d-flex align-items-center gap-2">
+        {% if current_actor %}
+          {% if actor_type == 'ADMIN' %}
+            <span id="dsOfficeClock" class="text-white-50 small ds-mono d-none d-md-inline me-1"></span>
+          {% endif %}
+          <span class="text-white-50 small d-none d-xl-inline">
+            {{ current_actor.full_name }} ({{ actor_role }})
+          </span>
+          <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.logout') }}">Sign Out</a>
+        {% else %}
+          <a class="btn btn-primary btn-sm px-3" href="{{ url_for('auth.unified_login') }}">Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid">
+  <div class="row">
+    {% block layout_body %}
+    {% if actor_type == 'ADMIN' %}
+    <aside class="col-lg-2 d-none d-lg-block ds-sidebar">
+      <div class="px-2 pb-2 mb-2 border-bottom">
+        <div class="small fw-bold text-dark">{{ current_actor.full_name }}</div>
+        <div class="text-muted" style="font-size:0.75rem;">{{ current_actor.email }}</div>
+      </div>
+
+      <div class="ds-sidebar-section">Operations</div>
+      <nav class="nav flex-column">
+        <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+          <span>Executive Dashboard</span>
+        </a>
+        <a class="nav-link {% if request.endpoint == 'admin.alerts' %}active{% endif %}" href="{{ url_for('admin.alerts') }}">
+          <span>Security Alerts</span>
+          {% if admin_nav_counts.open_alerts > 0 %}
+            <span class="badge rounded-pill bg-danger">{{ admin_nav_counts.open_alerts }}</span>
+          {% endif %}
+        </a>
+        <a class="nav-link {% if request.endpoint == 'admin.tickets' %}active{% endif %}" href="{{ url_for('admin.tickets') }}">
+          <span>Support Tickets</span>
+          {% if admin_nav_counts.open_tickets > 0 %}
+            <span class="badge rounded-pill bg-warning text-dark">{{ admin_nav_counts.open_tickets }}</span>
+          {% endif %}
+        </a>
+      </nav>
+
+      <div class="ds-sidebar-section">Personnel &amp; Access</div>
+      <nav class="nav flex-column">
+        <a class="nav-link {% if request.endpoint == 'admin.employees' %}active{% endif %}" href="{{ url_for('admin.employees') }}">
+          <span>Employee Directory</span>
+        </a>
+        <a class="nav-link {% if request.endpoint == 'admin.customers' %}active{% endif %}" href="{{ url_for('admin.customers') }}">
+          <span>Customer Directory</span>
+        </a>
+        <a class="nav-link {% if request.endpoint == 'approvals.queue' %}active{% endif %}" href="{{ url_for('approvals.queue') }}">
+          <span>Export Approvals</span>
+          {% if admin_nav_counts.pending_approvals > 0 %}
+            <span class="badge rounded-pill bg-info text-dark">{{ admin_nav_counts.pending_approvals }}</span>
+          {% endif %}
+        </a>
+      </nav>
+
+      <div class="ds-sidebar-section">Governance &amp; Tools</div>
+      <nav class="nav flex-column">
+        <a class="nav-link {% if request.endpoint == 'admin.datasets' %}active{% endif %}" href="{{ url_for('admin.datasets') }}">
+          <span>Datasets &amp; Decoys</span>
+        </a>
+        <a class="nav-link {% if request.endpoint == 'dlp.document_scanner_page' %}active{% endif %}" href="{{ url_for('dlp.document_scanner_page') }}">
+          <span>Line Classifier</span>
+        </a>
+        <a class="nav-link {% if request.endpoint == 'admin.policies' %}active{% endif %}" href="{{ url_for('admin.policies') }}">
+          <span>Policies &amp; Keystroke</span>
+        </a>
+        <a class="nav-link {% if request.endpoint == 'admin.audit' %}active{% endif %}" href="{{ url_for('admin.audit') }}">
+          <span>System Audit Log</span>
+        </a>
+        <a class="nav-link {% if request.endpoint == 'admin.simulator' %}active{% endif %}" href="{{ url_for('admin.simulator') }}">
+          <span>Attack Simulator</span>
+        </a>
+        <a class="nav-link {% if request.endpoint == 'admin.settings' %}active{% endif %}" href="{{ url_for('admin.settings') }}">
+          <span>System Settings</span>
+        </a>
+      </nav>
+    </aside>
+    <main class="col-12 col-lg-10 py-4 px-3 px-lg-4">
+    {% else %}
+    <main class="col-12 py-4 px-3 px-lg-4">
+    {% endif %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    {% endblock %}
+  </div>
+</div>
+
+<footer class="ds-footer py-3 mt-5">
+  <div class="container-fluid px-4 d-flex flex-wrap justify-content-between align-items-center">
+    <span>DataShield Banking, Honeytoken DLP &amp; Adaptive Security &mdash; Integrated Operations Platform</span>
+    <span>Centralized Security Alerts &middot; Unified Line Classifier &middot; Department CSV Workspace</span>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  window.DS_ACTOR_TYPE = {{ (actor_type or '')|tojson }};
+  window.DS_DATA_UNLOCKED = {{ 'true' if data_unlocked else 'false' }};
+  (function () {
+    const el = document.getElementById("dsOfficeClock");
+    if (!el) return;
+    const fmt = () => {
+      const d = new Date();
+      el.textContent = d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "2-digit" }) + " · " + d.toLocaleTimeString();
+    };
+    fmt();
+    setInterval(fmt, 1000);
+  })();
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% if actor_type == 'EMPLOYEE' and data_unlocked %}
+<script src="{{ url_for('static', filename='js/dlp_guard.js') }}"></script>
+{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

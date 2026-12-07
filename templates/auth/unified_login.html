@@ -1,0 +1,99 @@
+{% extends "shared/base.html" %}
+{% block title %}Login – DataShield{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 920px;">
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="ds-card p-4 h-100 bg-dark text-white">
+        <span class="badge bg-primary mb-2 align-self-start">TUEH &middot; CYBERSECURITY &amp; BANKING</span>
+        <h1 class="h3 fw-bold mb-2">DataShield Portal</h1>
+        <p class="small text-white-50 mb-3">
+          Single unified sign-in for Employees (<span class="ds-mono">@tueh.com</span>), Security Administrators,
+          and Banking Customers. DataShield automatically routes your account to the right workspace.
+        </p>
+        <ul class="small text-white-50 ps-3 mb-4">
+          <li><strong>Employees &amp; Admin:</strong> Sign in with your <span class="ds-mono">@tueh.com</span> email ID</li>
+          <li><strong>Customers:</strong> Sign in with your customer email or username</li>
+          <li>3 failed <span class="ds-mono">@tueh.com</span> attempts trigger a 5-minute lock</li>
+          <li>Mouse selection / copy of protected data triggers a 5-minute DLP lock</li>
+        </ul>
+        <div class="border-top border-secondary pt-3 small">
+          <div class="fw-semibold text-white mb-1">Demo Accounts:</div>
+          <div>Admin: <span class="ds-mono">admin@tueh.com</span> / <span class="ds-mono">tueh123</span></div>
+          <div>Finance: <span class="ds-mono">aarav@tueh.com</span> / <span class="ds-mono">Aarav@123</span></div>
+          <div>Manager: <span class="ds-mono">ananya@tueh.com</span> / <span class="ds-mono">Ananya@123</span></div>
+          <div>IT Security: <span class="ds-mono">rohan@tueh.com</span> / <span class="ds-mono">Rohan@123</span></div>
+          <div>Audit: <span class="ds-mono">ishita@tueh.com</span> / <span class="ds-mono">Ishita@123</span></div>
+          <div>Operations: <span class="ds-mono">kabir@tueh.com</span> / <span class="ds-mono">Kabir@123</span></div>
+          <div class="mt-1">Customer: <span class="ds-mono">aarav</span> / <span class="ds-mono">Customer@1234</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="ds-card p-4">
+        <small class="text-uppercase text-muted fw-bold">Single Sign In</small>
+        <h2 class="h4 fw-bold mb-1">Sign in to DataShield</h2>
+        <p class="small text-muted mb-3">
+          Enter your <span class="ds-mono">@tueh.com</span> email (Employee / Admin) or customer username/email.
+        </p>
+        <form method="post" action="{{ url_for('auth.unified_login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label">Email ID or Username</label>
+            <input type="text" name="identifier" class="form-control" placeholder="aarav@tueh.com, admin@tueh.com, or aarav" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label small text-muted">Device Context</label>
+              <input type="text" name="device_id" class="form-control form-control-sm" value="DEV_CORP_WIN_01">
+            </div>
+            <div class="col-6">
+              <label class="form-label small text-muted">Location</label>
+              <input type="text" name="location" class="form-control form-control-sm" value="Mumbai-HQ">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Login &rarr;</button>
+        </form>
+
+        <hr class="my-4">
+        <details class="mb-2">
+          <summary class="small fw-semibold text-primary" style="cursor:pointer;">Request employee access (@tueh.com)</summary>
+          <form method="post" action="{{ url_for('auth.employee_register') }}" class="mt-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-2">
+              <label class="form-label small">Full Name</label>
+              <input type="text" name="full_name" class="form-control form-control-sm" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Company Email (@tueh.com)</label>
+              <input type="email" name="email" class="form-control form-control-sm" placeholder="name@tueh.com" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Department</label>
+              <select name="department" class="form-select form-select-sm" required>
+                {% for dept in (departments or ['Loans', 'Accounts', 'Customer Support', 'Finance', 'IT Security', 'Audit', 'Operations', 'HR']) %}
+                <option value="{{ dept }}">{{ dept }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Password (12+ characters)</label>
+              <input type="password" name="password" class="form-control form-control-sm" minlength="12" required>
+            </div>
+            <button type="submit" class="btn btn-outline-primary btn-sm w-100">Submit for Administrator Approval</button>
+          </form>
+        </details>
+
+        <div class="d-flex justify-content-between small mt-3 pt-2 border-top">
+          <a href="{{ url_for('auth.customer_register') }}">Open a synthetic customer account</a>
+          <a href="{{ url_for('auth.forgot_password') }}">Forgot customer password?</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

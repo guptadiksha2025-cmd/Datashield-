@@ -1,0 +1,180 @@
+{% extends "shared/base.html" %}
+{% block title %}Document Review {{ doc.document_code }} – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+      <a href="{{ url_for('employee.dashboard') }}" class="small text-decoration-none">&larr; Back to Document Inbox</a>
+      <h1 class="h4 fw-bold mb-0 mt-1">{{ doc.original_filename }}</h1>
+      <span class="small text-muted ds-mono">{{ doc.document_code }} &middot; Customer: {{ doc.customer.full_name }} ({{ doc.customer.customer_code }}) &middot; Category: {{ doc.category }}</span>
+    </div>
+    <div class="d-flex gap-2 align-items-center mt-2 mt-md-0">
+      <span class="badge {% if doc.ai_eligible %}ds-badge-allow{% elif doc.scan_status in ['BLOCKED','FAILED'] %}ds-badge-block{% else %}ds-badge-warn{% endif %} fs-6">
+        {{ doc.scan_status }}
+      </span>
+      {% if doc.scan_status not in ['BLOCKED', 'FAILED'] %}
+        <a href="{{ url_for('documents.download_document', doc_code=doc.document_code) }}" class="btn btn-outline-primary btn-sm">Download Original</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: Scan Summary, Findings, Extracted Preview, Risk Breakdown -->
+    <div class="col-lg-7">
+      <div class="ds-card mb-3">
+        <div class="ds-card-header">Automated Security Scan Summary</div>
+        <div class="p-3 small">
+          {% if latest_scan %}
+            <div class="row g-2 mb-2">
+              <div class="col-md-4"><strong>Overall Decision:</strong> {{ latest_scan.overall_decision }}</div>
+              <div class="col-md-4"><strong>Prompt Injection Risk:</strong> {{ latest_scan.prompt_injection_risk }}/100</div>
+              <div class="col-md-4"><strong>Sensitivity Level:</strong> {{ doc.sensitivity_level }}</div>
+            </div>
+            <div class="mb-2"><strong>Context &amp; Intent Classification:</strong> <span class="badge bg-light text-dark border">{{ latest_scan.context_intent_classification }}</span></div>
+            <p class="mb-1"><strong>Summary:</strong> {{ latest_scan.summary }}</p>
+            {% if extraction and extraction.limitations_note %}
+              <div class="text-muted"><strong>Scanning Scope / Limitations:</strong> {{ extraction.limitations_note }}</div>
+            {% endif %}
+          {% else %}
+            <p class="text-muted mb-0">No scan results available.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if pi_findings %}
+      <div class="ds-card mb-3 border-danger">
+        <div class="ds-card-header bg-danger-subtle text-danger">Prompt Injection &amp; Hidden Instruction Findings ({{ pi_findings|length }})</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 ds-table">
+            <thead><tr><th>Category</th><th>Severity / Class</th><th>Source Location</th><th>Evidence &amp; Explanation</th></tr></thead>
+            <tbody>
+              {% for pf in pi_findings %}
+              <tr>
+                <td class="small fw-semibold">[{{ pf.category }}] {{ pf.category_label }}</td>
+                <td class="small"><span class="badge ds-badge-block">{{ pf.severity }}</span><div class="text-muted">{{ pf.classification }}</div></td>
+                <td class="small ds-mono">{{ pf.source_location }}</td>
+                <td class="small">
+                  <div class="ds-mono bg-light p-1 rounded mb-1">{{ pf.evidence_snippet }}</div>
+                  <div class="text-muted">{{ pf.reason }} ({{ pf.detection_method }}, conf={{ pf.confidence }})</div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="ds-card mb-3">
+        <div class="ds-card-header">Financial Content Sensitivity Findings ({{ sens_findings|length }})</div>
+        <div class="table-responsive">
+          <table class="table table-sm mb-0 ds-table">
+            <thead><tr><th>Entity Type</th><th>Masked Value</th><th>Location</th><th>Sensitivity</th></tr></thead>
+            <tbody>
+              {% for sf in sens_findings %}
+              <tr>
+                <td class="small fw-semibold">{{ sf.entity_type }}</td>
+                <td class="ds-mono small">{{ sf.masked_value }}</td>
+                <td class="small">{{ sf.source_location }}</td>
+                <td><span class="badge bg-light text-dark border">{{ sf.sensitivity_level }}</span></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-center text-muted py-3 small">No confidential entities detected.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {% if risk_assessment %}
+      <div class="ds-card mb-3">
+        <div class="ds-card-header">Adaptive Risk Score Breakdown ({{ risk_assessment.risk_score }}/100 &middot; {{ risk_assessment.risk_level }})</div>
+        <div class="p-3 small">
+          <p class="mb-2">{{ risk_assessment.explanation_text }}</p>
+          <div class="table-responsive">
+            <table class="table table-sm mb-0 ds-table">
+              <thead><tr><th>Rule</th><th>Feature</th><th>Evidence</th><th class="text-end">Contribution</th></tr></thead>
+              <tbody>
+                {% for c in risk_assessment.contributions %}
+                <tr>
+                  <td class="ds-mono">{{ c.rule_id }}</td>
+                  <td>{{ c.feature_name }}</td>
+                  <td class="text-muted">{{ c.observed_evidence }}</td>
+                  <td class="text-end fw-semibold">{{ "{:+.1f}".format(c.risk_contribution) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="ds-card">
+        <div class="ds-card-header">Extracted Text Preview (Untrusted Document Content)</div>
+        <div class="p-3">
+          <pre class="small bg-light p-3 rounded border mb-0" style="max-height: 260px; overflow-y: auto; white-space: pre-wrap;">{{ extraction.normalized_text if extraction and extraction.normalized_text else 'No extracted text available (fail-closed or empty file).' }}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: AI Banking Assistant Panel (strictly gated by AI Security Gateway) -->
+    <div class="col-lg-5">
+      <div class="ds-card">
+        <div class="ds-card-header d-flex justify-content-between align-items-center">
+          <span>AI Financial Document Assistant</span>
+          <span class="badge {% if llm_configured %}ds-badge-allow{% else %}bg-secondary{% endif %}">
+            {% if llm_configured %}LLM API Configured{% else %}Offline Deterministic Fallback{% endif %}
+          </span>
+        </div>
+        <div class="p-3">
+          {% if not doc.ai_eligible %}
+            <div class="alert alert-danger small mb-3">
+              <strong>AI Processing Blocked by Security Gateway:</strong>
+              Document status is <span class="ds-mono">{{ doc.scan_status }}</span> ({{ doc.security_decision }}).
+              Blocked, restricted, or failed documents never reach the AI model.
+            </div>
+          {% else %}
+            <div class="alert alert-info small mb-3">
+              Gateway verified. Document content is isolated inside <span class="ds-mono">&lt;UNTRUSTED_DOCUMENT_DATA&gt;</span> tags.
+              AI output is validated and masked before display. AI-generated summaries may be inaccurate and require human review.
+            </div>
+          {% endif %}
+
+          <div class="ds-chat-box mb-3">
+            {% if conversation and conversation.messages %}
+              {% for m in conversation.messages %}
+                {% if m.role == 'USER' %}
+                  <div class="ds-msg-user small"><strong>You:</strong> {{ m.content }}</div>
+                {% elif m.role == 'GATEWAY_WARNING' %}
+                  <div class="ds-msg-warning small"><strong>Security Gateway:</strong> {{ m.content }}</div>
+                {% else %}
+                  <div class="ds-msg-assistant small">
+                    <div class="text-muted mb-1" style="font-size: 0.75rem;">
+                      Provider: {{ m.provider_used }} &middot; Validation: {{ m.output_validation_status }}
+                    </div>
+                    {{ m.content }}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            {% else %}
+              <p class="small text-muted mb-0">Ask a question to summarize salary, balances, transactions, or recurring payments.</p>
+            {% endif %}
+          </div>
+
+          <form method="post" action="{{ url_for('assistant.query_assistant') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="document_code" value="{{ doc.document_code }}">
+            <div class="mb-2">
+              <textarea name="question" rows="2" class="form-control form-control-sm" placeholder="e.g., Summarize income, closing balance, and recurring transactions..." required></textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Send via AI Security Gateway</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

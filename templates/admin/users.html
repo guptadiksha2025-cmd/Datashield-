@@ -1,0 +1,86 @@
+{% extends "shared/base.html" %}
+{% block title %}Users & Roles Management – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <h1 class="h4 fw-bold mb-3">User, Employee, Department &amp; Role Management</h1>
+
+  <div class="ds-card mb-4">
+    <div class="ds-card-header">Employees (@tueh.com &amp; Banking Roles)</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle">
+        <thead><tr><th>Code</th><th>Name &amp; Email</th><th>Department &amp; Role</th><th>Status (Fails)</th><th class="text-end">Admin Action</th></tr></thead>
+        <tbody>
+          {% for e in employees %}
+          <tr>
+            <td class="ds-mono">{{ e.employee_code }}</td>
+            <td class="small"><strong>{{ e.full_name }}</strong><div class="text-muted">{{ e.email }}</div></td>
+            <td>
+              <form method="post" class="d-flex flex-wrap gap-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="target_type" value="EMPLOYEE">
+                <input type="hidden" name="target_id" value="{{ e.id }}">
+                <input type="hidden" name="action" value="change_role">
+                <select name="department" class="form-select form-select-sm" style="width: 140px;">
+                  {% for dept in ['Finance', 'HR', 'IT Security', 'Operations', 'Audit'] %}
+                    <option value="{{ dept }}" {% if e.department == dept %}selected{% endif %}>{{ dept }}</option>
+                  {% endfor %}
+                </select>
+                <select name="role_id" class="form-select form-select-sm" style="width: 175px;">
+                  {% for r in roles if r.portal_type == 'EMPLOYEE' %}
+                    <option value="{{ r.id }}" {% if e.role_id == r.id %}selected{% endif %}>{{ r.code }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-outline-primary btn-sm">Save</button>
+              </form>
+            </td>
+            <td class="small">
+              <span class="badge {% if e.account_status=='ACTIVE' %}ds-badge-allow{% elif e.account_status=='PENDING' %}ds-badge-warn{% else %}ds-badge-block{% endif %}">{{ e.account_status }}</span>
+              <span class="text-muted">({{ e.failed_login_count }})</span>
+            </td>
+            <td class="text-end">
+              <form method="post" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="target_type" value="EMPLOYEE">
+                <input type="hidden" name="target_id" value="{{ e.id }}">
+                <button type="submit" name="action" value="unlock" class="btn btn-outline-success btn-sm">
+                  {% if e.account_status == 'PENDING' %}Approve / Activate{% else %}Unlock / Activate{% endif %}
+                </button>
+                <button type="submit" name="action" value="suspend" class="btn btn-outline-danger btn-sm">Suspend</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ds-card">
+    <div class="ds-card-header">Customers</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle">
+        <thead><tr><th>Code</th><th>Name &amp; Email</th><th>Status (Fails)</th><th>Synthetic</th><th class="text-end">Admin Action</th></tr></thead>
+        <tbody>
+          {% for c in customers %}
+          <tr>
+            <td class="ds-mono">{{ c.customer_code }}</td>
+            <td class="small"><strong>{{ c.full_name }}</strong><div class="text-muted">{{ c.email }}</div></td>
+            <td class="small">{{ c.account_status }} ({{ c.failed_login_count }})</td>
+            <td class="small">{{ 'Synthetic Demo' if c.is_synthetic else 'Registered User' }}</td>
+            <td class="text-end">
+              <form method="post" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="target_type" value="CUSTOMER">
+                <input type="hidden" name="target_id" value="{{ c.id }}">
+                <button type="submit" name="action" value="unlock" class="btn btn-outline-success btn-sm">Unlock / Activate</button>
+                <button type="submit" name="action" value="suspend" class="btn btn-outline-danger btn-sm">Suspend</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

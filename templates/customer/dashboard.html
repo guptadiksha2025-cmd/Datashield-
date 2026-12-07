@@ -1,0 +1,224 @@
+{% extends "shared/base.html" %}
+{% block title %}Customer Dashboard – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-0">Welcome, {{ customer.full_name }}</h1>
+      <span class="small text-muted">
+        Customer ID: <span class="ds-mono">{{ customer.customer_code }}</span> &middot;
+        Bank: <strong>{{ customer.bank_name }}</strong> ({{ customer.account_year }}) &middot;
+        Department: <span class="badge bg-primary-subtle text-primary">{{ customer.department }}</span>
+        {% if customer.assigned_employee %}
+          &middot; Assigned Advisor: <strong>{{ customer.assigned_employee.full_name }}</strong> (<span class="ds-mono">{{ customer.assigned_employee.email }}</span>)
+        {% endif %}
+      </span>
+    </div>
+    <div class="d-flex gap-2 mt-2 mt-md-0">
+      <a href="{{ url_for('banking.transfer') }}" class="btn btn-primary btn-sm">Transfer Funds</a>
+      <a href="{{ url_for('customer.documents') }}" class="btn btn-outline-primary btn-sm">Upload Document</a>
+      <a href="{{ url_for('banking.statement') }}" class="btn btn-outline-secondary btn-sm">Download Statement (CSV)</a>
+    </div>
+  </div>
+
+  <!-- Primary Account Overview -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="ds-card p-3 h-100">
+        <div class="ds-kpi-label">Available Simulated Balance</div>
+        <div class="ds-kpi-value">INR {{ "{:,.2f}".format(primary_account.balance) if primary_account else "0.00" }}</div>
+        <div class="small text-muted mt-1">
+          {% if primary_account %}
+            {{ primary_account.account_type }} &middot; <span class="ds-mono">{{ primary_account.account_number_masked }}</span>
+          {% else %}
+            No active account
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="ds-card p-3 h-100">
+        <div class="ds-kpi-label">Total Deposits / Credits</div>
+        <div class="ds-kpi-value text-success">INR {{ "{:,.2f}".format(total_deposits) }}</div>
+        <div class="small text-muted mt-1">Simulated synthetic credits</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="ds-card p-3 h-100">
+        <div class="ds-kpi-label">Total Withdrawals / Outflows</div>
+        <div class="ds-kpi-value">INR {{ "{:,.2f}".format(total_withdrawals) }}</div>
+        <div class="small text-muted mt-1">Simulated synthetic debits</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="ds-card p-3 h-100">
+        <div class="ds-kpi-label">Quick Navigation</div>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          <a href="{{ url_for('banking.accounts') }}" class="btn btn-light btn-sm border">Accounts</a>
+          <a href="{{ url_for('banking.beneficiaries') }}" class="btn btn-light btn-sm border">Beneficiaries</a>
+          <a href="{{ url_for('customer.profile') }}" class="btn btn-light btn-sm border">Profile</a>
+          <a href="{{ url_for('customer.support') }}" class="btn btn-light btn-sm border">Support</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Quick Deposit & Withdrawal -->
+    <div class="col-lg-4">
+      <div class="ds-card mb-3">
+        <div class="ds-card-header">Quick Deposit (Simulated)</div>
+        <div class="p-3">
+          <form method="post" action="{{ url_for('banking.deposit') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="idempotency_key" value="{{ idem_deposit }}">
+            <div class="mb-2">
+              <label class="form-label small">Account</label>
+              <select name="account_id" class="form-select form-select-sm">
+                {% for a in accounts %}
+                  <option value="{{ a.id }}">{{ a.account_type }} ({{ a.account_number_masked }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Amount (INR)</label>
+              <input type="number" step="0.01" min="1" name="amount" class="form-control form-control-sm" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Description</label>
+              <input type="text" name="description" class="form-control form-control-sm" value="Simulated Online Deposit">
+            </div>
+            <button type="submit" class="btn btn-success btn-sm w-100">Deposit Funds</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="ds-card">
+        <div class="ds-card-header">Quick Withdrawal (Simulated)</div>
+        <div class="p-3">
+          <form method="post" action="{{ url_for('banking.withdraw') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="idempotency_key" value="{{ idem_withdraw }}">
+            <div class="mb-2">
+              <label class="form-label small">Account</label>
+              <select name="account_id" class="form-select form-select-sm">
+                {% for a in accounts %}
+                  <option value="{{ a.id }}">{{ a.account_type }} ({{ a.account_number_masked }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Amount (INR)</label>
+              <input type="number" step="0.01" min="1" name="amount" class="form-control form-control-sm" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Description</label>
+              <input type="text" name="description" class="form-control form-control-sm" value="Simulated Cash Withdrawal">
+            </div>
+            <button type="submit" class="btn btn-outline-primary btn-sm w-100">Withdraw Funds</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions & Document Status -->
+    <div class="col-lg-8">
+      <div class="ds-card mb-4">
+        <div class="ds-card-header d-flex justify-content-between align-items-center">
+          <span>Recent Transactions</span>
+          <a href="{{ url_for('banking.transactions') }}" class="small">View All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 ds-table align-middle">
+            <thead>
+              <tr><th>Reference</th><th>Date</th><th>Type</th><th>Description</th><th class="text-end">Amount</th><th class="text-end">Balance</th></tr>
+            </thead>
+            <tbody>
+              {% for t in recent_transactions %}
+              <tr>
+                <td class="ds-mono">{{ t.txn_reference }}</td>
+                <td class="small text-muted">{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td><span class="badge bg-light text-dark border">{{ t.txn_type }}</span></td>
+                <td class="small">{{ t.description }}</td>
+                <td class="text-end fw-semibold {% if t.txn_type in ['DEPOSIT','TRANSFER_IN'] %}text-success{% else %}text-danger{% endif %}">
+                  {% if t.txn_type in ['DEPOSIT','TRANSFER_IN'] %}+{% else %}-{% endif %}{{ "{:,.2f}".format(t.amount) }}
+                </td>
+                <td class="text-end small">{{ "{:,.2f}".format(t.balance_after) }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No transactions recorded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="ds-card h-100">
+            <div class="ds-card-header d-flex justify-content-between align-items-center">
+              <span>My Support Tickets (Admin Synced)</span>
+              <a href="{{ url_for('customer.support') }}" class="small">Open / Submit</a>
+            </div>
+            <div class="p-3">
+              {% for t in recent_tickets %}
+                <div class="border-bottom py-2 small">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">{{ t.subject }}</span>
+                    <span class="badge {% if t.status=='OPEN' %}bg-danger{% elif t.status=='IN_PROGRESS' %}bg-warning text-dark{% elif t.status=='RESOLVED' %}bg-success{% else %}bg-secondary{% endif %}">{{ t.status }}</span>
+                  </div>
+                  <div class="text-muted ds-mono">{{ t.ticket_code }} &middot; {{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                  {% if t.resolution_notes %}<div class="text-success mt-1">Admin note: {{ t.resolution_notes }}</div>{% endif %}
+                </div>
+              {% else %}
+                <p class="small text-muted mb-0">No support tickets submitted yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="ds-card h-100">
+            <div class="ds-card-header d-flex justify-content-between align-items-center">
+              <span>Document Verification Status</span>
+              <a href="{{ url_for('customer.documents') }}" class="small">My Documents</a>
+            </div>
+            <div class="p-3">
+              {% for d in recent_documents %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+                  <div>
+                    <div class="fw-semibold">{{ d.original_filename }}</div>
+                    <div class="text-muted ds-mono">{{ d.document_code }}</div>
+                  </div>
+                  <span class="badge {% if d.ai_eligible %}ds-badge-allow{% elif d.scan_status == 'BLOCKED' or d.scan_status == 'FAILED' %}ds-badge-block{% else %}ds-badge-warn{% endif %}">
+                    {{ d.scan_status }}
+                  </span>
+                </div>
+              {% else %}
+                <p class="small text-muted mb-0">No documents have been uploaded yet.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="ds-card h-100">
+            <div class="ds-card-header d-flex justify-content-between align-items-center">
+              <span>Banking Notifications</span>
+              <a href="{{ url_for('customer.notifications') }}" class="small">View All</a>
+            </div>
+            <div class="p-3">
+              {% for n in notifications %}
+                <div class="border-bottom py-2 small">
+                  <div class="fw-semibold">{{ n.title }}</div>
+                  <div class="text-muted">{{ n.message }}</div>
+                </div>
+              {% else %}
+                <p class="small text-muted mb-0">No notifications at this time.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

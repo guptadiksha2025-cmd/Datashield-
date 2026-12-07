@@ -1,0 +1,176 @@
+{% extends "shared/base.html" %}
+{% block title %}Employee Workspace – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h4 fw-bold mb-0">Employee Operations Workspace</h1>
+      <span class="small text-muted">{{ employee.full_name }} ({{ employee.employee_code }}) &middot; Role: {{ actor_role }} &middot; Dept: {{ employee.department }}</span>
+    </div>
+    <div class="d-flex flex-wrap gap-2 mt-2 mt-md-0">
+      <a href="{{ url_for('employee.datasets') }}" class="btn btn-primary btn-sm">My Datasets ({{ datasets|length }})</a>
+      <a href="{{ url_for('dlp.domain_workspace') }}" class="btn btn-outline-primary btn-sm">Domain Workspace</a>
+      <a href="{{ url_for('dlp.profile_page') }}" class="btn btn-outline-primary btn-sm">Profile Decoy Datasets</a>
+      <a href="{{ url_for('dlp.domain_documents_page') }}" class="btn btn-outline-primary btn-sm">Domain Docs</a>
+      <a href="{{ url_for('dlp.document_scanner_page') }}" class="btn btn-outline-dark btn-sm">Line Classifier</a>
+      <a href="{{ url_for('employee.customers') }}" class="btn btn-outline-primary btn-sm">Dept Customers ({{ customers|length }})</a>
+      <a href="{{ url_for('employee.exports') }}" class="btn btn-outline-primary btn-sm">Export &amp; Approvals</a>
+      <a href="{{ url_for('employee.keystroke_exercise') }}" class="btn btn-outline-secondary btn-sm">Keystroke Check</a>
+    </div>
+  </div>
+
+  <!-- Assigned Department CSV Datasets (Minimum 3 pre-existing datasets) -->
+  <div class="ds-card mb-4">
+    <div class="ds-card-header d-flex justify-content-between align-items-center">
+      <span>{{ employee.department }} Department CSV Datasets ({{ datasets|length }})</span>
+      <a href="{{ url_for('employee.datasets') }}" class="small">View All Datasets &rarr;</a>
+    </div>
+    <div class="p-3">
+      <div class="row g-3">
+        {% for ds in datasets %}
+        <div class="col-md-4">
+          <div class="border rounded p-3 h-100 d-flex flex-column justify-content-between bg-light">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="badge bg-primary">{{ ds.department }}</span>
+                <span class="small text-muted ds-mono">{{ ds.row_count }} rows</span>
+              </div>
+              <div class="fw-bold small">{{ ds.title }}</div>
+              <div class="small text-muted mb-2">{{ ds.description }}</div>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+              <a href="{{ url_for('employee.dataset_view', dataset_code=ds.dataset_code) }}" class="btn btn-primary btn-sm flex-fill">Open &amp; View</a>
+              <a href="{{ url_for('employee.dataset_download', dataset_code=ds.dataset_code) }}" class="btn btn-outline-success btn-sm">Download CSV</a>
+            </div>
+          </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-muted small">No department datasets available yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Document Inbox -->
+    <div class="col-lg-8">
+      <div class="ds-card mb-4">
+        <div class="ds-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <span>Customer Document Inbox</span>
+          <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search code/file...">
+            <select name="status" class="form-select form-select-sm">
+              <option value="">All Statuses</option>
+              <option value="APPROVED_FOR_AI" {% if status_filter=='APPROVED_FOR_AI' %}selected{% endif %}>APPROVED_FOR_AI</option>
+              <option value="COMPLETED" {% if status_filter=='COMPLETED' %}selected{% endif %}>COMPLETED</option>
+              <option value="BLOCKED" {% if status_filter=='BLOCKED' %}selected{% endif %}>BLOCKED</option>
+              <option value="RESTRICTED" {% if status_filter=='RESTRICTED' %}selected{% endif %}>RESTRICTED</option>
+              <option value="FAILED" {% if status_filter=='FAILED' %}selected{% endif %}>FAILED</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+          </form>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 ds-table align-middle">
+            <thead>
+              <tr><th>Doc ID</th><th>Customer</th><th>Filename &amp; Category</th><th>Sensitivity</th><th>Status</th><th>Decision</th><th class="text-end">Review</th></tr>
+            </thead>
+            <tbody>
+              {% for d in documents %}
+              <tr>
+                <td class="ds-mono">{{ d.document_code }}</td>
+                <td class="small">{{ d.customer.full_name }}<div class="text-muted ds-mono">{{ d.customer.customer_code }}</div></td>
+                <td class="small"><strong>{{ d.original_filename }}</strong><div class="text-muted">{{ d.category }}</div></td>
+                <td><span class="badge bg-light text-dark border">{{ d.sensitivity_level }}</span></td>
+                <td><span class="badge {% if d.ai_eligible %}ds-badge-allow{% elif d.scan_status in ['BLOCKED','FAILED'] %}ds-badge-block{% else %}ds-badge-warn{% endif %}">{{ d.scan_status }}</span></td>
+                <td class="small fw-semibold">{{ d.security_decision }}</td>
+                <td class="text-end"><a href="{{ url_for('employee.document_detail', doc_code=d.document_code) }}" class="btn btn-primary btn-sm">Inspect</a></td>
+              </tr>
+              {% else %}
+              <tr><td colspan="7" class="text-center text-muted py-4">No documents have been uploaded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Employee Upload on Behalf of Customer -->
+      <div class="ds-card p-3">
+        <h2 class="h6 fw-bold mb-3">Upload Document for Customer Verification (Auto-Scanned)</h2>
+        <form id="ds-upload-form" method="post" action="{{ url_for('documents.upload_document') }}" enctype="multipart/form-data" class="row g-2 align-items-end">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-md-3">
+            <label class="form-label small">Customer</label>
+            <select name="customer_id" class="form-select form-select-sm">
+              {% for c in customers %}
+                <option value="{{ c.id }}">{{ c.full_name }} ({{ c.customer_code }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">Category</label>
+            <select name="category" class="form-select form-select-sm">
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">File</label>
+            <input type="file" name="document_file" class="form-control form-control-sm" accept=".pdf,.docx,.xlsx,.csv,.txt" required>
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Upload &amp; Scan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Side Panel: Alerts, Notifications, Activity -->
+    <div class="col-lg-4">
+      <div class="ds-card mb-3">
+        <div class="ds-card-header">Active Security Alerts</div>
+        <div class="p-3">
+          {% for a in alerts %}
+            <div class="border-bottom py-2 small">
+              <span class="badge {% if a.severity == 'CRITICAL' %}ds-badge-block{% else %}ds-badge-warn{% endif %} mb-1">{{ a.severity }}</span>
+              <div class="fw-semibold">{{ a.title }}</div>
+              <div class="text-muted">{{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No active security alerts.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="ds-card mb-3">
+        <div class="ds-card-header d-flex justify-content-between"><span>Notifications</span><a href="{{ url_for('employee.notifications') }}" class="small">All</a></div>
+        <div class="p-3">
+          {% for n in notifications %}
+            <div class="border-bottom py-2 small">
+              <div class="fw-semibold">{{ n.title }}</div>
+              <div class="text-muted">{{ n.message }}</div>
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No notifications.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="ds-card">
+        <div class="ds-card-header">Recent Activity History</div>
+        <div class="p-3">
+          {% for h in recent_history %}
+            <div class="border-bottom py-1 small">
+              <span class="ds-mono text-muted">{{ h.timestamp.strftime('%H:%M') }}</span>
+              <span>{{ h.action_details }}</span>
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">No recent activity recorded.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

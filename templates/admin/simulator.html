@@ -1,0 +1,68 @@
+{% extends "shared/base.html" %}
+{% block title %}Security Testing & Scenario Simulator (24) – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-0">Security Testing &amp; Scenario Simulator (24 Real Backend Scenarios)</h1>
+      <span class="small text-muted">Executes synthetic events through the real backend firewall, UBA, document pipeline, AI gateway, and adaptive risk engine.</span>
+    </div>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="mode" value="all">
+      <button type="submit" class="btn btn-primary btn-sm">Run All 24 Scenarios Live</button>
+    </form>
+  </div>
+
+  {% if results %}
+  <div class="ds-card mb-4 border-primary">
+    <div class="ds-card-header bg-primary text-white">Live Execution Results ({{ results|length }} scenario(s))</div>
+    <div class="table-responsive">
+      <table class="table table-sm mb-0 ds-table">
+        <thead><tr><th>#</th><th>Scenario</th><th>Expected</th><th>Observed Outcome</th><th>Evidence / Explanation</th></tr></thead>
+        <tbody>
+          {% for r in results %}
+          <tr>
+            <td class="fw-bold">{{ r.scenario_id }}</td>
+            <td class="small fw-semibold">{{ r.title }}</td>
+            <td class="small text-muted">{{ r.expected }}</td>
+            <td><span class="badge {% if r.observed_decision in ['ALLOW', 'NORMAL'] %}ds-badge-allow{% elif 'BLOCK' in r.observed_decision or 'FAILED' in r.observed_decision %}ds-badge-block{% else %}ds-badge-warn{% endif %}">{{ r.observed_decision }}</span>
+              {% if r.risk_score is defined %}<div class="small text-muted">Risk: {{ r.risk_score }}</div>{% endif %}
+            </td>
+            <td class="small">{{ r.explanation }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="ds-card">
+    <div class="ds-card-header">Scenario Catalog</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle">
+        <thead><tr><th>#</th><th>Scenario Title</th><th>Description</th><th>Expected Behaviour</th><th class="text-end">Execute</th></tr></thead>
+        <tbody>
+          {% for sid, title, desc, exp in catalog %}
+          <tr>
+            <td class="fw-bold">{{ sid }}</td>
+            <td class="small fw-semibold">{{ title }}</td>
+            <td class="small text-muted">{{ desc }}</td>
+            <td class="small ds-mono">{{ exp }}</td>
+            <td class="text-end">
+              <form method="post" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="mode" value="single">
+                <input type="hidden" name="scenario_id" value="{{ sid }}">
+                <button type="submit" class="btn btn-outline-primary btn-sm">Run</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

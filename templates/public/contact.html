@@ -1,0 +1,26 @@
+{% extends "shared/base.html" %}
+{% block title %}Contact – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+  <div class="ds-card p-4">
+    <h1 class="h3 fw-bold mb-2">Contact DataShield Support Desk</h1>
+    <p class="small text-muted mb-4">Submit a general inquiry or reach our institutional operations desk.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Message</label>
+        <textarea name="message" rows="4" class="form-control" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Send Inquiry</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

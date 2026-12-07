@@ -1,0 +1,82 @@
+{% extends "shared/base.html" %}
+{% block title %}Protected Exports – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <h1 class="h4 fw-bold mb-1">Protected Financial Data Exports</h1>
+  <p class="small text-muted mb-4">All export requests pass through the DataShield Application Firewall, 12 security policies, and approval workflow.</p>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="ds-card p-4">
+        <h2 class="h6 fw-bold mb-3">Request Protected Export</h2>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small">Document / Resource</label>
+            <select name="document_code" class="form-select form-select-sm">
+              <option value="">Customer Financial Batch (Synthetic)</option>
+              {% for d in documents %}
+                <option value="{{ d.document_code }}">{{ d.document_code }} – {{ d.original_filename }} ({{ d.scan_status }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Destination</label>
+            <select name="destination" class="form-select form-select-sm">
+              <option value="INTERNAL_PORTAL">INTERNAL_PORTAL (Approved)</option>
+              <option value="COMPLIANCE_ARCHIVE">COMPLIANCE_ARCHIVE (Approved)</option>
+              <option value="REGISTERED_AUDIT_VAULT">REGISTERED_AUDIT_VAULT (Approved)</option>
+              <option value="EXTERNAL_UNREGISTERED_USB">EXTERNAL_UNREGISTERED_USB (Unapproved)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Record Count</label>
+            <input type="number" name="record_count" class="form-control form-control-sm" value="10" min="1" max="1000">
+          </div>
+          <div class="form-check mb-2 small">
+            <input class="form-check-input" type="checkbox" name="simulate_unfamiliar_device" value="1" id="simDev">
+            <label class="form-check-label" for="simDev">Simulate Unfamiliar Device Context</label>
+          </div>
+          <div class="form-check mb-3 small">
+            <input class="form-check-input" type="checkbox" name="simulate_off_hours" value="1" id="simHrs">
+            <label class="form-check-label" for="simHrs">Simulate Off-Hours Request</label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Submit Export Through Firewall</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="ds-card">
+        <div class="ds-card-header">My Export &amp; Approval History</div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 ds-table align-middle">
+            <thead><tr><th>Approval ID</th><th>Resource</th><th>Destination</th><th>Records</th><th>Risk</th><th>Status</th><th class="text-end">File</th></tr></thead>
+            <tbody>
+              {% for a in approvals %}
+              <tr>
+                <td class="ds-mono">{{ a.approval_code }}</td>
+                <td class="small">{{ a.resource_ref }}</td>
+                <td class="small ds-mono">{{ a.destination }}</td>
+                <td>{{ a.record_count }}</td>
+                <td>{{ a.risk_score }}</td>
+                <td><span class="badge {% if a.status=='APPROVED' %}ds-badge-allow{% elif a.status=='PENDING' %}ds-badge-approval{% else %}ds-badge-block{% endif %}">{{ a.status }}</span></td>
+                <td class="text-end">
+                  {% if a.status == 'APPROVED' and a.export_filename %}
+                    <a href="{{ url_for('approvals.download_approved_export', approval_code=a.approval_code) }}" class="btn btn-outline-success btn-sm">Download</a>
+                  {% else %}
+                    <span class="small text-muted">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="7" class="text-center text-muted py-4">No approval-held export requests recorded.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "shared/base.html" %}
+{% block title %}My Documents – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <h1 class="h4 fw-bold mb-1">My Financial Documents</h1>
+  <p class="small text-muted mb-4">
+    Upload statements, salary proofs, or KYC packs. Every file is automatically verified by DataShield before employee review.
+  </p>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="ds-card p-4">
+        <h2 class="h6 fw-bold mb-3">Upload Financial Document</h2>
+        <form id="ds-upload-form" method="post" action="{{ url_for('documents.upload_document') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label small">Document Category</label>
+            <select name="category" class="form-select form-select-sm" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Description</label>
+            <textarea name="description" rows="2" class="form-control form-control-sm" placeholder="e.g., Monthly salary slip for loan assessment"></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small">Select File (PDF, DOCX, XLSX, CSV, TXT &middot; Max 10 MB)</label>
+            <input type="file" name="document_file" class="form-control form-control-sm" accept=".pdf,.docx,.xlsx,.csv,.txt" required>
+          </div>
+          <div id="ds-upload-progress-wrap" class="progress mb-3 d-none" style="height: 20px;">
+            <div id="ds-upload-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%;"></div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm w-100">Upload &amp; Verify Automatically</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="ds-card">
+        <div class="ds-card-header">Submitted Documents</div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0 ds-table align-middle">
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Filename &amp; Category</th>
+                <th>Upload Date</th>
+                <th>Scan Status</th>
+                <th>Decision</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in documents %}
+              <tr {% if d.scan_status in ['UPLOADED', 'SCANNING'] %}data-poll-doc="{{ d.document_code }}"{% endif %}>
+                <td class="ds-mono">{{ d.document_code }}</td>
+                <td>
+                  <div class="fw-semibold small">{{ d.original_filename }}</div>
+                  <div class="text-muted small">{{ d.category }}</div>
+                </td>
+                <td class="small text-muted">{{ d.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>
+                  <span class="badge {% if d.ai_eligible %}ds-badge-allow{% elif d.scan_status in ['BLOCKED','FAILED'] %}ds-badge-block{% else %}ds-badge-warn{% endif %}">
+                    {{ d.scan_status }}
+                  </span>
+                </td>
+                <td><span class="small fw-semibold">{{ d.security_decision }}</span></td>
+                <td class="text-end">
+                  {% if d.scan_status not in ['BLOCKED', 'FAILED'] %}
+                    <a href="{{ url_for('documents.download_document', doc_code=d.document_code) }}" class="btn btn-outline-primary btn-sm">Download</a>
+                  {% else %}
+                    <span class="small text-danger">Quarantined</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No documents have been uploaded yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

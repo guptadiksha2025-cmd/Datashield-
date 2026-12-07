@@ -1,0 +1,12 @@
+{% extends "shared/base.html" %}
+{% block title %}{{ code }} – {{ title }} | DataShield{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="ds-card p-4 mx-auto" style="max-width: 600px;">
+    <span class="badge ds-badge-block mb-2">HTTP {{ code }}</span>
+    <h2 class="h4 text-navy mb-2">{{ title }}</h2>
+    <p class="text-muted mb-4">{{ message }}</p>
+    <a href="{{ url_for('public.home') }}" class="btn btn-primary btn-sm">Return to Home</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends "shared/base.html" %}
+{% block title %}Domain-Controlled Workspace – DataShield{% endblock %}
+{% block head_extra %}
+<style>
+  .domain-card{cursor:pointer;transition:border-color .15s,box-shadow .15s;border:1px solid #dce3ec;border-radius:10px;background:#fff;padding:16px;text-align:left;width:100%}
+  .domain-card.own{border-color:#1d4ed8;background:#f0f6ff}
+  .domain-card:hover{box-shadow:0 4px 12px rgba(15,23,42,.08)}
+  .honeytoken-cell{background:#fff7ed;color:#9a3412;font-family:monospace;font-size:.82rem}
+  .security-overlay{position:fixed;inset:0;background:rgba(11,37,69,.92);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+  .security-card{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:28px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+</style>
+{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <div>
+      <small class="text-uppercase text-muted fw-bold">Domain-Controlled DLP Workspace</small>
+      <h1 class="h4 fw-bold mb-0">Authorized Department Datasets &amp; Honeytoken Protection</h1>
+      <p class="small text-muted mb-0">You may view and edit only your assigned domain dataset. Highlighting or editing a protected honeytoken, or opening another domain, triggers a 5-minute DLP lockdown.</p>
+    </div>
+    <div id="whoBadge" class="badge bg-primary fs-6">Loading&hellip;</div>
+  </div>
+
+  <div id="lockBanner" class="alert alert-danger d-none align-items-center justify-content-between">
+    <span><strong>&#9888; DATA ACCESS BLOCKED:</strong> Protected honeytoken or unauthorized domain access detected.</span>
+    <strong id="clock" class="ds-mono">05:00</strong>
+  </div>
+
+  <div class="ds-card p-3 mb-4">
+    <div class="fw-semibold mb-2">Available Domain Datasets (5 Domains &middot; 100 Synthetic Records Each)</div>
+    <div id="cards" class="row g-3"></div>
+  </div>
+
+  <div id="viewer" class="ds-card p-3 d-none">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+      <div>
+        <h2 id="vh" class="h5 fw-bold mb-0">Dataset</h2>
+        <div id="editNote" class="small text-muted"></div>
+      </div>
+      <div class="d-flex gap-2">
+        <button id="addRowBtn" class="btn btn-outline-primary btn-sm d-none">+ Row</button>
+        <button id="saveBtn" class="btn btn-primary btn-sm d-none">Save Changes</button>
+      </div>
+    </div>
+    <div id="T" class="table-responsive" style="max-height:540px;"></div>
+  </div>
+</div>
+
+<div id="securityOverlay" class="security-overlay d-none">
+  <div class="security-card">
+    <div class="fs-1 text-danger mb-2">&#128737;</div>
+    <small class="text-uppercase text-danger fw-bold">DataShield &middot; DLP Response</small>
+    <h2 class="h4 fw-bold text-danger mt-1">DATA ACCESS BLOCKED</h2>
+    <p class="small text-muted">A protected honeytoken or unauthorized domain access was detected.</p>
+    <div id="overlayClock" class="display-5 fw-bold ds-mono text-danger my-2">05:00</div>
+    <p class="small text-muted mb-1">Incident reported to administrator. Only the administrator can release this lock.</p>
+    <p class="small mb-0">Incident code: <strong id="incidentCode" class="ds-mono">&mdash;</strong></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let currentDomain='', rows=[], cols=[], userDomain='', busy=false;
+let pointerSelecting=false, selectionRequestRunning=false, selectionCheckQueued=false;
+const T=document.getElementById('T'), cardsEl=document.getElementById('cards'), viewer=document.getElementById('viewer'),
+      vh=document.getElementById('vh'), editNote=document.getElementById('editNote'),
+      addBtn=document.getElementById('addRowBtn'), saveBtn=document.getElementById('saveBtn'),
+      lockBanner=document.getElementById('lockBanner');
+
+function clearSelection(){const s=window.getSelection();if(s)s.removeAllRanges();}
+function esc(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');}
+function lock(s, code){
+  busy=true; pointerSelecting=false; clearSelection();
+  document.getElementById('incidentCode').textContent=code||'Check admin incident panel';
+  lockBanner.classList.remove('d-none'); lockBanner.classList.add('d-flex');
+  document.getElementById('securityOverlay').classList.remove('d-none');
+  const end=Date.now()+Math.max(1,s)*1000;
+  function tick(){
+    const x=Math.max(0,Math.ceil((end-Date.now())/1000));
+    const fmt=String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+    document.getElementById('clock').textContent=fmt;
+    document.getElementById('overlayClock').textContent=fmt;
+    if(x) setTimeout(tick, 250);
+    else location.href='/access';
+  }
+  tick();
+}
+function renderCards(domains){
+  cardsEl.innerHTML=domains.map(d=>`
+    <div class="col-md-4 col-lg">
+      <button type="button" class="domain-card ${d===userDomain?'own':''}" data-domain="${esc(d)}">
+        <div class="fw-bold">${esc(d)}</div>
+        <div class="small text-muted">100 records</div>
+        <span class="badge mt-2 ${d===userDomain?'bg-primary':'bg-danger'}">${d===userDomain?'AUTHORIZED · EDITABLE':'RESTRICTED · TRIGGERS DLP'}</span>
+      </button>
+    </div>`).join('');
+  document.querySelectorAll('.domain-card').forEach(b=>b.onclick=()=>openDataset(b.dataset.domain));
+}
+async function openDataset(domain){
+  if(busy) return;
+  const r=await fetch('/api/domain-dataset/'+encodeURIComponent(domain));
+  const d=await r.json();
+  if(d.unauthorized || d.locked){
+    lock(d.remaining||300, d.incident_id||d.incident_code);
+    return;
+  }
+  if(!d.ok){ alert(d.error||'Unable to open dataset.'); return; }
+  currentDomain=domain; rows=d.rows; cols=d.columns;
+  viewer.classList.remove('d-none'); vh.textContent=domain+' Dataset';
+  editNote.textContent=d.editable?'AUTHORIZED DOMAIN · EDITABLE · WEBSITE-ONLY Admin_Review_Control ACTIVE':'READ ONLY';
+  addBtn.classList.toggle('d-none', !d.editable);
+  saveBtn.classList.toggle('d-none', !d.editable);
+  drawTable();
+}
+function drawTable(){
+  let h='<table class="table table-sm table-bordered mb-0 ds-table"><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>';
+  rows.forEach((r,i)=>{
+    h+='<tr>'+cols.map(c=>{
+      const val=String(r[c]??'');
+      const tokenCell=(c==='Admin_Review_Control')||((c==='Reference_Code'||c==='Honeytoken')&&/^REF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(val));
+      return `<td class="data-cell ${tokenCell?'honeytoken-cell':''}" data-token="${tokenCell?esc(val):''}" data-i="${i}" data-c="${esc(c)}" ${currentDomain===userDomain?'contenteditable="true"':''}>${esc(val)}</td>`;
+    }).join('')+'</tr>';
+  });
+  T.innerHTML=h+'</tbody></table>';
+  T.querySelectorAll('.data-cell[contenteditable="true"]').forEach(td=>td.addEventListener('input',()=>{rows[+td.dataset.i][td.dataset.c]=td.textContent;}));
+}
+addBtn.onclick=()=>{let r={}; cols.forEach(c=>r[c]=''); rows.push(r); drawTable();};
+saveBtn.onclick=async()=>{
+  const d=await(await fetch('/api/domain-dataset/'+encodeURIComponent(currentDomain),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows})})).json();
+  if(d.ok) alert('Dataset saved (website-only Admin_Review_Control stripped from CSV).');
+  else if(d.unauthorized||d.locked) lock(d.remaining||300, d.incident_id||d.incident_code);
+  else alert(d.error||'Save failed.');
+};
+
+function selectedDatasetText(){
+  const sel=window.getSelection();
+  if(!sel || sel.rangeCount===0) return '';
+  return sel.toString().replace(/\u00a0/g,' ').replace(/\s+/g,' ').trim();
+}
+function selectionTouchesDataset(){
+  const sel=window.getSelection();
+  if(!sel || sel.rangeCount===0) return false;
+  const inside=n=>{if(!n)return false;const el=n.nodeType===3?n.parentElement:n;return !!el?.closest?.('#T');};
+  return inside(sel.anchorNode)||inside(sel.focusNode)||inside(sel.getRangeAt(0).commonAncestorContainer);
+}
+async function checkLiveHoneytokenSelection(source){
+  if(busy || !pointerSelecting || !selectionTouchesDataset()) return;
+  if(selectionRequestRunning){ selectionCheckQueued=true; return; }
+  const selected_text=selectedDatasetText();
+  if(!selected_text || selected_text.length<2 || selected_text.length>10000) return;
+  selectionRequestRunning=true;
+  try{
+    const resp=await fetch('/api/check-domain-selection',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({selected_text, domain:currentDomain, source, lock_on_selection:true})
+    });
+    const res=await resp.json();
+    if(res.triggered){
+      pointerSelecting=false; clearSelection();
+      lock(res.remaining||300, res.incident_code);
+    }
+  }catch(_){}
+  finally{
+    selectionRequestRunning=false;
+    if(selectionCheckQueued && !busy){ selectionCheckQueued=false; checkLiveHoneytokenSelection('queued-selection-check'); }
+  }
+}
+function beginDatasetSelection(e){
+  if(busy || e.button!==0 || !e.target.closest?.('#T')) return;
+  pointerSelecting=true; selectionCheckQueued=false;
+}
+function finishDatasetSelection(){
+  if(!pointerSelecting || busy) return;
+  checkLiveHoneytokenSelection('mouse-drag-selection-final');
+  setTimeout(()=>{ if(!busy) pointerSelecting=false; }, 650);
+}
+document.addEventListener('pointerdown', beginDatasetSelection, true);
+document.addEventListener('mousedown', beginDatasetSelection, true);
+document.addEventListener('pointermove', ()=>{ if(pointerSelecting&&!busy) checkLiveHoneytokenSelection('mouse-drag-live'); }, true);
+document.addEventListener('mousemove', ()=>{ if(pointerSelecting&&!busy) checkLiveHoneytokenSelection('mouse-drag-live-fallback'); }, true);
+document.addEventListener('selectionchange', ()=>{ if(pointerSelecting&&!busy) checkLiveHoneytokenSelection('selectionchange-live'); }, true);
+document.addEventListener('pointerup', finishDatasetSelection, true);
+document.addEventListener('mouseup', finishDatasetSelection, true);
+setInterval(()=>{ if(pointerSelecting&&!busy) checkLiveHoneytokenSelection('mouse-drag-poll'); }, 40);
+
+T.addEventListener('beforeinput', async (e)=>{
+  const cell=e.target.closest?.('.honeytoken-cell');
+  if(!cell || busy || currentDomain!==userDomain || !cell.dataset.token) return;
+  e.preventDefault();
+  try{
+    const r=await fetch('/api/honeytoken-edit',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token:cell.dataset.token, dataset:currentDomain, field:cell.dataset.c})
+    });
+    const d=await r.json();
+    if(d.triggered) lock(d.remaining||300, d.incident_code);
+    else if(!d.ok) alert(d.error||'Unable to validate protected control.');
+  }catch(_){ alert('Security service unreachable.'); }
+}, true);
+
+(async()=>{
+  const s=await(await fetch('/api/status')).json();
+  if(!s.authenticated){ location.href='/auth/login'; return; }
+  if(s.locked){ lock(s.remaining, s.incident_code); return; }
+  document.getElementById('whoBadge').textContent=s.user.name+' · '+(s.user.department||'No Department');
+  userDomain=s.user.department;
+  const d=await(await fetch('/api/domain-datasets')).json();
+  renderCards(d.domains);
+  if(userDomain && d.domains.includes(userDomain)) await openDataset(userDomain);
+})();
+</script>
+{% endblock %}

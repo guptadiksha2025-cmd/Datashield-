@@ -1,0 +1,9 @@
+SYNTHETIC PAYSLIP - NOVEMBER 2026 (FICTIONAL DATA)
+Employee: Neha Kapoor (CUST_1002)
+Bank Account Number: 409100001002
+PAN: CDEFG5678M
+Basic Pay: INR 85,000.00
+HRA Allowance: INR 34,000.00
+Gross Salary: INR 132,000.00
+Income Tax Deduction: INR 18,500.00
+Net Salary: INR 113,500.00

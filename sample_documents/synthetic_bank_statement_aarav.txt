@@ -1,0 +1,15 @@
+DATASHIELD SYNTHETIC BANK - MONTHLY ACCOUNT STATEMENT (SYNTHETIC DEMO)
+Customer Name: Aarav Mehta
+Customer ID: CUST_1001
+Account Number: 409100001001
+IFSC: DSBK0001042
+PAN: ABCDE1234K
+Email: aarav.mehta@example.demo
+Phone: +91-9820112233
+Opening Balance: INR 150,420.50
+2026-11-01 | NEFT CREDIT | Salary Credit Acme FinTech | +INR 75,000.00
+2026-11-05 | UPI DEBIT | Metro Housing Rent | -INR 28,000.00
+2026-11-10 | IMPS DEBIT | Utility Electricity Bill | -INR 4,500.00
+2026-11-18 | UPI DEBIT | Metro Housing Rent | -INR 28,000.00
+2026-11-25 | NEFT CREDIT | Consulting Settlement | +INR 20,500.00
+Closing Balance: INR 185,420.50

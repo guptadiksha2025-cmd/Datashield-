@@ -1,0 +1,45 @@
+{% extends "shared/base.html" %}
+{% block title %}Security Audit Logs – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <h1 class="h4 fw-bold mb-1">Append-Only Security &amp; Compliance Audit Trail</h1>
+  <p class="small text-muted mb-3">Immutable backend event records. Sensitive financial values and passwords are never stored in audit logs.</p>
+
+  <form method="get" class="ds-card p-3 mb-3 row g-2 align-items-end">
+    <div class="col-md-5"><label class="form-label small">Search Actor / Event / Details</label><input type="text" name="q" value="{{ q }}" class="form-control form-control-sm"></div>
+    <div class="col-md-3">
+      <label class="form-label small">Decision</label>
+      <select name="decision" class="form-select form-select-sm">
+        <option value="">All Decisions</option>
+        {% for d in ['ALLOW','WARN','REQUIRE_APPROVAL','RESTRICT','BLOCK'] %}
+          <option value="{{ d }}" {% if decision == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-primary btn-sm w-100">Filter</button></div>
+  </form>
+
+  <div class="ds-card">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table">
+        <thead><tr><th>Event ID</th><th>Timestamp</th><th>Type</th><th>Actor</th><th>Action Details</th><th>Risk</th><th>Decision</th></tr></thead>
+        <tbody>
+          {% for log in pagination.items %}
+          <tr>
+            <td class="ds-mono small">{{ log.event_id }}</td>
+            <td class="small text-muted">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td class="small fw-semibold">{{ log.event_type }}</td>
+            <td class="small ds-mono">{{ log.actor_code }} ({{ log.actor_role }})</td>
+            <td class="small">{{ log.action_details }}<div class="text-muted">{{ log.evidence_summary[:140] }}</div></td>
+            <td class="small">{{ log.risk_score if log.risk_score is not none else '—' }}</td>
+            <td>{% if log.security_decision %}<span class="badge {% if log.security_decision=='ALLOW' %}ds-badge-allow{% elif log.security_decision=='BLOCK' %}ds-badge-block{% else %}ds-badge-warn{% endif %}">{{ log.security_decision }}</span>{% endif %}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">No matching audit logs found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

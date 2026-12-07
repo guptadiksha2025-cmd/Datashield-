@@ -1,0 +1,145 @@
+{% extends "shared/base.html" %}
+{% block title %}My Profile &amp; Personal Datasets – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="mb-3">
+    <small class="text-uppercase text-muted fw-bold">Employee Profile</small>
+    <h1 class="h4 fw-bold mb-1">My Private Datasets &amp; Hidden Honeytokens</h1>
+    <p class="small text-muted mb-0">Save a private copy of your domain dataset, upload an <code>.xlsx</code> workbook, or build a dataset directly here. DataShield registers a hidden, data-derived decoy canary for the administrator (never shown in your profile) and lets you scan datasets with the 120-signature Prompt Scanner.</p>
+  </div>
+
+  <div id="lockNotice" class="alert alert-danger d-none">
+    <strong>Data access locked:</strong> <span id="lockText"></span> Incident code: <code id="incidentCode"></code>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="ds-card p-3">
+        <h2 id="formTitle" class="h6 fw-bold">1. Create Dataset from Excel (.xlsx)</h2>
+        <p class="small text-muted">Download the Excel template, fill it in Excel, then upload the <code>.xlsx</code> file.</p>
+        <a class="btn btn-outline-secondary btn-sm mb-3" href="/api/profile/datasets/template.xlsx">Download Excel Template</a>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Excel Workbook (.xlsx)</label>
+          <input id="excelFile" type="file" class="form-control form-control-sm" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Dataset Name</label>
+          <input id="excelName" class="form-control form-control-sm" maxlength="100" placeholder="e.g. Monthly transaction review">
+        </div>
+        <button id="importExcel" type="button" class="btn btn-primary btn-sm">Create Dataset from Excel</button>
+
+        <hr>
+        <h3 class="h6 fw-bold">2. Save Assigned Domain Dataset</h3>
+        <p class="small text-muted">Copy your domain dataset privately without altering the shared CSV.</p>
+        <button id="saveDomainDataset" type="button" class="btn btn-outline-primary btn-sm">Save My Domain Dataset to Profile</button>
+
+        <hr>
+        <h3 class="h6 fw-bold">3. Create Dataset on Website</h3>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Dataset Name</label>
+          <input id="builderName" class="form-control form-control-sm" maxlength="100" placeholder="e.g. Vendor payments review">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Column Names (comma-separated)</label>
+          <input id="builderHeaders" class="form-control form-control-sm" placeholder="Record_ID, Vendor, Amount, Notes">
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Rows (one CSV row per line)</label>
+          <textarea id="builderRows" rows="4" class="form-control form-control-sm" placeholder="PAY-001,Northwind Ltd,12500,Quarterly invoice&#10;PAY-002,Maple Services,8300,Pending review"></textarea>
+        </div>
+        <button id="createFromTable" type="button" class="btn btn-primary btn-sm">Create Website Dataset</button>
+
+        <hr>
+        <details>
+          <summary class="small fw-semibold text-primary" style="cursor:pointer;">4. Optional: Quick Text / CSV Editor</summary>
+          <div class="mt-2">
+            <input id="datasetName" class="form-control form-control-sm mb-2" maxlength="100" placeholder="Dataset name">
+            <textarea id="datasetContent" rows="5" class="form-control form-control-sm mb-2" maxlength="100000" placeholder="Paste CSV rows or plain text here"></textarea>
+            <button id="saveDataset" type="button" class="btn btn-primary btn-sm">Save Text/CSV Dataset</button>
+            <button id="newDataset" type="button" class="btn btn-outline-secondary btn-sm">Clear</button>
+          </div>
+        </details>
+        <div id="formMessage" class="small mt-3 fw-semibold"></div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="ds-card p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h6 fw-bold mb-0">Saved Personal Datasets</h2>
+          <button id="refresh" class="btn btn-outline-secondary btn-sm">Refresh</button>
+        </div>
+        <div id="datasets"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const $=id=>document.getElementById(id); let items=[], editingId=null, locked=false;
+function node(tag,text,cls){const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n;}
+async function api(url,opts={}){
+  const isForm=typeof FormData!=='undefined'&&opts.body instanceof FormData;
+  const r=await fetch(url,{...opts,headers:{...(opts.headers||{}),...(opts.body&&!isForm?{'Content-Type':'application/json'}:{})}});
+  let d={}; try{d=await r.json();}catch(_){}
+  if(!r.ok){
+    if(d.locked){showLock(d.remaining,d.incident_code||d.incident_id);throw Object.assign(new Error(d.error||'Access locked.'),{lock:true});}
+    throw new Error(d.error||'Request failed');
+  }
+  return d;
+}
+function showLock(seconds,code){
+  locked=true; $('lockNotice').classList.remove('d-none');
+  $('lockText').textContent=`Access is locked for ${Math.max(1,seconds||300)} seconds.`;
+  $('incidentCode').textContent=code||'Check with administrator';
+  document.querySelectorAll('button,input,textarea').forEach(x=>x.disabled=true);
+}
+function resetForm(){editingId=null;$('formTitle').textContent='1. Create Dataset from Excel (.xlsx)';$('datasetName').value='';$('datasetContent').value='';$('excelName').value='';$('excelFile').value='';$('saveDataset').textContent='Save Text/CSV Dataset';}
+function beginEdit(d){editingId=d.id;document.querySelector('details').open=true;$('datasetName').value=d.name;$('datasetContent').value=d.content;$('formMessage').textContent='Editing saved dataset (hidden canary stays private).';$('saveDataset').textContent='Save Changes';window.scrollTo({top:0,behavior:'smooth'});}
+async function save(){if(locked)return;try{const d=await api('/api/profile/datasets',{method:'POST',body:JSON.stringify({id:editingId,name:$('datasetName').value,content:$('datasetContent').value})});$('formMessage').textContent=d.message||'Saved.';resetForm();await load();}catch(e){$('formMessage').textContent=e.message;}}
+async function importExcel(){if(locked)return;const f=$('excelFile').files[0];if(!f){$('formMessage').textContent='Choose an Excel .xlsx file first.';return;}const fd=new FormData();fd.append('file',f);fd.append('name',$('excelName').value);try{const d=await api('/api/profile/datasets/import-excel',{method:'POST',body:fd});$('formMessage').textContent=d.message||'Saved.';$('excelFile').value='';$('excelName').value='';await load();}catch(e){$('formMessage').textContent=e.message;}}
+async function saveDomainDataset(){if(locked)return;try{const d=await api('/api/profile/save-domain-dataset',{method:'POST',body:JSON.stringify({})});$('formMessage').textContent=d.message||'Saved.';await load();}catch(e){$('formMessage').textContent=e.message;}}
+async function scan(d,host){
+  host.replaceChildren(node('p','Scanning saved dataset with 120-signature Prompt Scanner…','small text-muted mt-2'));
+  try{
+    const out=await api('/api/profile/datasets/'+encodeURIComponent(d.id)+'/scan',{method:'POST',body:JSON.stringify({})});
+    host.replaceChildren(node('div',`${out.suspicious_count} potential injection finding(s) in ${out.line_count} lines`,'fw-bold small mt-2'));
+    if(!out.findings.length) host.append(node('div','No configured pattern matched.','alert alert-success py-2 px-3 small mt-2 mb-0'));
+    out.findings.forEach(f=>{
+      const box=node('div','','alert alert-danger py-2 px-3 small mt-2 mb-0');
+      box.append(node('strong',`${f.category} · ${f.severity} · ${f.confidence}%`), node('div',f.source_location||''), node('pre',f.matched_text||'','mb-1 mt-1'));
+      host.append(box);
+    });
+  }catch(e){host.replaceChildren(node('div',e.message,'alert alert-danger py-2 small mt-2'));}
+}
+function render(){
+  const host=$('datasets'); host.replaceChildren();
+  if(!items.length){host.append(node('p','No personal datasets saved yet.','small text-muted'));return;}
+  items.forEach(d=>{
+    const card=node('div','','border rounded p-3 mb-3 bg-light');
+    card.append(node('h3',d.name,'h6 fw-bold mb-1'), node('div',`Created ${d.created_at} · Updated ${d.updated_at}`,'small text-muted mb-2'), node('pre',d.content,'bg-white border rounded p-2 small mb-2'));
+    const row=node('div','','d-flex gap-2');
+    const edit=node('button','Edit Dataset','btn btn-outline-primary btn-sm'); edit.onclick=()=>beginEdit(d);
+    const run=node('button','Scan with Prompt Scanner','btn btn-outline-dark btn-sm'); run.onclick=()=>scan(d,res);
+    row.append(edit,run);
+    const res=node('div');
+    card.append(row,res); host.append(card);
+  });
+}
+async function load(){if(locked)return;try{const d=await api('/api/profile/datasets');items=d.datasets||[];render();}catch(e){$('datasets').textContent=e.message;}}
+function csvCell(v){const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s;}
+function parseCsvRow(line){const out=[];let c='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&q&&line[i+1]==='"'){c+='"';i++;}else if(ch==='"'){q=!q;}else if(ch===','&&!q){out.push(c.trim());c='';}else{c+=ch;}}out.push(c.trim());return out;}
+async function createFromTable(){
+  if(locked)return;
+  const name=$('builderName').value.trim(), headers=parseCsvRow($('builderHeaders').value), lines=$('builderRows').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(!name||!headers.length||!headers[0]||!lines.length){$('formMessage').textContent='Provide dataset name, column names, and at least one row.';return;}
+  const width=headers.length, rows=[headers,...lines.map(l=>{const v=parseCsvRow(l);return Array.from({length:width},(_,i)=>v[i]||'');})];
+  const content=rows.map(r=>r.map(csvCell).join(',')).join('\n');
+  try{const d=await api('/api/profile/datasets',{method:'POST',body:JSON.stringify({name,content})});$('formMessage').textContent=d.message||'Created.';$('builderName').value='';$('builderHeaders').value='';$('builderRows').value='';await load();}catch(e){$('formMessage').textContent=e.message;}
+}
+$('createFromTable').onclick=createFromTable; $('saveDataset').onclick=save; $('newDataset').onclick=resetForm;
+$('importExcel').onclick=importExcel; $('saveDomainDataset').onclick=saveDomainDataset; $('refresh').onclick=load;
+(async()=>{const s=await(await fetch('/api/status')).json();if(!s.authenticated){location.href='/auth/login';return;}if(s.locked){showLock(s.remaining,s.incident_code);return;}await load();})();
+</script>
+{% endblock %}

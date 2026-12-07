@@ -1,0 +1,84 @@
+{% extends "shared/base.html" %}
+{% block title %}Customer Support Tickets – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="ds-page-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <span class="badge bg-dark mb-1">SERVICE DESK</span>
+      <h1 class="h4 fw-bold mb-0">Customer Support Tickets</h1>
+      <div class="small text-muted">Live synchronized tickets submitted from the Customer Portal. Status updates notify the customer immediately.</div>
+    </div>
+    <form method="get" class="d-flex gap-2">
+      <select name="status" class="form-select form-select-sm" style="width:190px;" onchange="this.form.submit()">
+        <option value="">All Ticket Statuses</option>
+        {% for st in statuses %}
+        <option value="{{ st }}" {% if status_f == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="ds-card">
+    <div class="ds-card-header">Synchronized Customer Tickets ({{ tickets|length }})</div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0 ds-table align-middle">
+        <thead>
+          <tr>
+            <th>Ticket &amp; Customer</th>
+            <th>Category &amp; Description</th>
+            <th>Submitted / Updated</th>
+            <th>Status</th>
+            <th style="min-width: 280px;">Update Status &amp; Resolution Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td>
+              <div class="ds-mono fw-semibold">{{ t.ticket_code }}</div>
+              {% if t.customer %}
+              <div class="small fw-semibold">{{ t.customer.full_name }} ({{ t.customer.customer_code }})</div>
+              <div class="small text-muted">{{ t.customer.department }} &middot; {{ t.customer.email }}</div>
+              {% else %}
+              <div class="small text-muted">Unknown customer</div>
+              {% endif %}
+            </td>
+            <td style="max-width: 360px;">
+              <span class="badge bg-light text-dark border mb-1">{{ t.category }}</span>
+              <div class="fw-semibold small">{{ t.subject }}</div>
+              <div class="small text-muted">{{ t.message }}</div>
+            </td>
+            <td class="small ds-mono text-muted">
+              <div>Created: {{ t.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+              {% if t.updated_at %}<div>Updated: {{ t.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}</div>{% endif %}
+            </td>
+            <td>
+              <span class="badge {% if t.status=='OPEN' %}bg-danger{% elif t.status=='IN_PROGRESS' %}bg-warning text-dark{% elif t.status=='RESOLVED' %}bg-success{% else %}bg-secondary{% endif %}">
+                {{ t.status }}
+              </span>
+            </td>
+            <td>
+              <form method="post" class="d-flex flex-column gap-1">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="ticket_id" value="{{ t.id }}">
+                <div class="d-flex gap-1">
+                  <select name="status" class="form-select form-select-sm">
+                    {% for st in statuses %}
+                    <option value="{{ st }}" {% if t.status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </div>
+                <input type="text" name="resolution_notes" value="{{ t.resolution_notes or '' }}" class="form-control form-control-sm" placeholder="Resolution / update notes for customer">
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No customer tickets submitted yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

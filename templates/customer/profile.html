@@ -1,0 +1,29 @@
+{% extends "shared/base.html" %}
+{% block title %}My Profile – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width: 640px;">
+  <div class="ds-card p-4">
+    <h1 class="h4 fw-bold mb-1">Customer Profile</h1>
+    <p class="small text-muted mb-3">
+      Customer ID: <span class="ds-mono">{{ customer.customer_code }}</span> &middot;
+      PAN: <span class="ds-mono">{{ customer.pan_masked }}</span>
+    </p>
+    <div class="row g-2 mb-3 small bg-light rounded p-2 border">
+      <div class="col-sm-4"><strong>Bank:</strong> {{ customer.bank_name }}</div>
+      <div class="col-sm-4"><strong>Relevant Year:</strong> {{ customer.account_year }}</div>
+      <div class="col-sm-4"><strong>Department:</strong> {{ customer.department }}</div>
+      {% if customer.assigned_employee %}
+      <div class="col-12"><strong>Assigned Advisor:</strong> {{ customer.assigned_employee.full_name }} (<span class="ds-mono">{{ customer.assigned_employee.email }}</span>)</div>
+      {% endif %}
+    </div>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3"><label class="form-label">Full Name</label><input type="text" name="full_name" class="form-control" value="{{ customer.full_name }}" required></div>
+      <div class="mb-3"><label class="form-label">Email</label><input type="email" class="form-control" value="{{ customer.email }}" disabled></div>
+      <div class="mb-3"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" value="{{ customer.phone }}"></div>
+      <div class="mb-3"><label class="form-label">Address</label><input type="text" name="address" class="form-control" value="{{ customer.address }}"></div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Profile</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

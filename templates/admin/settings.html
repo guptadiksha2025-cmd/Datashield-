@@ -1,0 +1,29 @@
+{% extends "shared/base.html" %}
+{% block title %}Prototype Threshold Configuration – DataShield{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width: 820px;">
+  <div class="ds-card p-4">
+    <h1 class="h4 fw-bold mb-1">Prototype Risk &amp; Firewall Threshold Configuration</h1>
+    <p class="small text-muted mb-4">All weights and thresholds are configurable prototype values stored in SQLite, not production-calibrated constants.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="table-responsive">
+        <table class="table table-sm align-middle ds-table">
+          <thead><tr><th>Setting Key</th><th>Category</th><th>Description</th><th style="width: 120px;">Value</th></tr></thead>
+          <tbody>
+            {% for s in settings %}
+            <tr>
+              <td class="ds-mono small fw-semibold">{{ s.key }}</td>
+              <td class="small">{{ s.category }}</td>
+              <td class="small text-muted">{{ s.description }}</td>
+              <td><input type="text" name="setting_{{ s.key }}" value="{{ s.value }}" class="form-control form-control-sm"></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm mt-2">Save Configuration</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

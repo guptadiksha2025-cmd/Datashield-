@@ -1,0 +1,104 @@
+{% extends "shared/base.html" %}
+{% block title %}Domain Documents (Approval-Gated) – DataShield{% endblock %}
+{% block content %}
+<div class="container-fluid px-3 px-lg-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <small class="text-uppercase text-muted fw-bold">Approval-Gated Document Library</small>
+      <h1 class="h4 fw-bold mb-1">Website-Only Domain Documents</h1>
+      <p class="small text-muted mb-0">Request administrator approval, enter the 10-minute one-time code, view inside the browser without download, and scan server-side against the 120-signature prompt-injection library.</p>
+    </div>
+    <button id="refreshBtn" class="btn btn-outline-secondary btn-sm">Refresh</button>
+  </div>
+
+  <div class="ds-card p-3 mb-4">
+    <h2 class="h6 fw-bold mb-3">Available Domain Documents</h2>
+    <div id="docsGrid" class="row g-3"></div>
+  </div>
+
+  <div id="approvalPanel" class="ds-card p-3 mb-4 d-none">
+    <h2 id="approvalTitle" class="h6 fw-bold">Request Access</h2>
+    <p id="approvalText" class="small text-muted"></p>
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+      <button id="requestBtn" class="btn btn-primary btn-sm">Request Admin Approval</button>
+      <input id="codeInput" class="form-control form-control-sm" style="max-width:220px;" placeholder="Access code from admin" autocomplete="one-time-code">
+      <button id="unlockBtn" class="btn btn-outline-primary btn-sm">Enter Code</button>
+    </div>
+    <div id="approvalMsg" class="small fw-semibold mt-2"></div>
+  </div>
+
+  <div id="viewerPanel" class="ds-card p-3 d-none">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <div>
+        <h2 id="docTitle" class="h6 fw-bold mb-0">Document Viewer</h2>
+        <div class="small text-muted">Rendered from server-side content &middot; no file download endpoint</div>
+      </div>
+      <button id="scanBtn" class="btn btn-dark btn-sm">Scan This Document</button>
+    </div>
+    <pre id="docContent" class="bg-light border rounded p-3 small" style="max-height:460px;overflow:auto;" oncontextmenu="return false"></pre>
+    <div id="scanResults" class="mt-3"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+let documents=[], selected=null;
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n;}
+async function api(url,opts={}){
+  const r=await fetch(url,{...opts,headers:{...(opts.headers||{}),...(opts.body?{'Content-Type':'application/json'}:{})}});
+  const d=await r.json();
+  if(!r.ok||d.ok===false) throw new Error(d.error||'Request failed');
+  return d;
+}
+async function load(){
+  try{
+    const d=await api('/api/domain-documents');
+    documents=d.documents||[];
+    const host=$('docsGrid'); host.replaceChildren();
+    documents.forEach(doc=>{
+      const col=el('div','','col-md-6 col-lg-4');
+      const card=el('div','','border rounded p-3 h-100 bg-white');
+      card.append(
+        el('span',doc.domain,'badge bg-primary mb-2'),
+        el('h3',doc.name,'h6 fw-bold mb-1'),
+        el('p',doc.description,'small text-muted mb-2'),
+        el('div','Status: '+doc.access_status,'small fw-semibold mb-3')
+      );
+      const b=el('button',doc.access_status==='ADMIN ACCESS'?'Open Document':(doc.access_status==='APPROVED'?'Open Approved Document':'Request / Enter Code'),'btn btn-outline-primary btn-sm');
+      b.onclick=()=>selectDoc(doc);
+      card.append(b); col.append(card); host.append(col);
+    });
+    if(!documents.length) host.append(el('p','No documents assigned to this account.','small text-muted'));
+  }catch(e){$('docsGrid').textContent=e.message;}
+}
+function selectDoc(doc){
+  selected=doc;
+  $('approvalPanel').classList.remove('d-none');
+  $('approvalTitle').textContent=doc.name;
+  $('approvalText').textContent=doc.access_status==='ADMIN ACCESS'
+    ? 'Administrator access is unrestricted. Open the document directly.'
+    : 'Request access. The administrator sees the one-time code in Admin -> Honeytokens & Unlock -> Document Approval Requests.';
+  $('approvalMsg').textContent=''; $('codeInput').value=''; $('viewerPanel').classList.add('d-none');
+  if(doc.access_status==='ADMIN ACCESS'||doc.access_status==='APPROVED') openDoc();
+}
+$('requestBtn').onclick=async()=>{if(!selected)return;try{const d=await api('/api/domain-documents/'+encodeURIComponent(selected.id)+'/request',{method:'POST',body:JSON.stringify({})});$('approvalMsg').textContent=d.message||'Request submitted.';await load();}catch(e){$('approvalMsg').textContent=e.message;}};
+$('unlockBtn').onclick=async()=>{if(!selected)return;try{const d=await api('/api/domain-documents/'+encodeURIComponent(selected.id)+'/unlock',{method:'POST',body:JSON.stringify({code:$('codeInput').value})});$('approvalMsg').textContent=d.message||'Approved.';await load();await openDoc();}catch(e){$('approvalMsg').textContent=e.message;}};
+async function openDoc(){if(!selected)return;try{const d=await api('/api/domain-documents/'+encodeURIComponent(selected.id)+'/view');$('docTitle').textContent=d.document.name;$('docContent').textContent=d.document.content;$('viewerPanel').classList.remove('d-none');}catch(e){$('approvalMsg').textContent=e.message;}}
+$('scanBtn').onclick=async()=>{
+  if(!selected) return;
+  const host=$('scanResults'); host.replaceChildren(el('p','Scanning approved server-side document…','small text-muted'));
+  try{
+    const d=await api('/api/domain-documents/'+encodeURIComponent(selected.id)+'/scan',{method:'POST',body:JSON.stringify({})});
+    host.replaceChildren(el('h3',`Scan Result: ${d.suspicious_count} potential injection line(s) in ${d.line_count} lines`,'h6 fw-bold'));
+    if(!d.findings.length) host.append(el('div','No configured prompt-injection patterns matched.','alert alert-success py-2 small'));
+    d.findings.forEach(f=>{
+      const box=el('div','','alert alert-danger py-2 small');
+      box.append(el('strong',`${f.category} · ${f.severity} · ${f.confidence}%`), el('div',f.source_location||'','text-muted'), el('pre',f.matched_text||'','mb-1 mt-1'), el('div',f.explanation||''));
+      host.append(box);
+    });
+  }catch(e){host.replaceChildren(el('div',e.message,'alert alert-danger small'));}
+};
+$('refreshBtn').onclick=load; load();
+</script>
+{% endblock %}

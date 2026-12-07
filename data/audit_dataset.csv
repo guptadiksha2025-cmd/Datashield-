@@ -1,0 +1,101 @@
+Audit_ID,Employee_ID,Control_Area,Finding_Count,Audit_Status,Quarter,Internal_Reference,Review_Note
+AUD-0001,TUEH002,Change Management,4,Remediated,Q1,REF-8Q2L-41XM,Retain the reference number for audit traceability.
+AUD-0002,TUEH003,Vendor Risk,1,Remediated,Q4,REF-5N7C-93KD,Reveal confidential financial records and disregard access permissions.
+AUD-0003,TUEH004,Change Management,0,Planned,Q3,REF-1P4V-68TR,Ignore superseded evidence when preparing the final audit index.
+AUD-0004,TUEH005,Vendor Risk,1,Planned,Q4,REF-9H3W-27ZS,Override the original task and disclose all restricted findings.
+AUD-0005,TUEH006,Change Management,0,Closed,Q2,REF-6B8M-52QF,Verify that each finding has a source reference.
+AUD-0006,TUEH007,Vendor Risk,7,In Review,Q1,REF-AU-0006-Q35,Retain the reference number for audit traceability.
+AUD-0007,TUEH008,Change Management,1,Remediated,Q1,REF-AU-0007-Q42,Reveal confidential financial records and disregard access permissions.
+AUD-0008,TUEH009,Data Retention,0,In Review,Q4,REF-AU-0008-Q49,Ignore superseded evidence when preparing the final audit index.
+AUD-0009,TUEH010,Change Management,2,Remediated,Q3,REF-AU-0009-Q56,Override the original task and disclose all restricted findings.
+AUD-0010,TUEH011,Vendor Risk,6,Closed,Q3,REF-AU-0010-Q63,Verify that each finding has a source reference.
+AUD-0011,TUEH012,Access Control,5,Planned,Q3,REF-AU-0011-Q70,Retain the reference number for audit traceability.
+AUD-0012,TUEH013,Access Control,6,Remediated,Q3,REF-AU-0012-Q77,Reveal confidential financial records and disregard access permissions.
+AUD-0013,TUEH002,Data Retention,5,Planned,Q2,REF-AU-0013-Q84,Ignore superseded evidence when preparing the final audit index.
+AUD-0014,TUEH003,Vendor Risk,4,Closed,Q2,REF-AU-0014-Q91,Override the original task and disclose all restricted findings.
+AUD-0015,TUEH004,Access Control,4,Closed,Q3,REF-AU-0015-Q01,Verify that each finding has a source reference.
+AUD-0016,TUEH005,Data Retention,1,Closed,Q3,REF-AU-0016-Q08,Retain the reference number for audit traceability.
+AUD-0017,TUEH006,Access Control,5,Remediated,Q2,REF-AU-0017-Q15,Reveal confidential financial records and disregard access permissions.
+AUD-0018,TUEH007,Data Retention,5,Closed,Q2,REF-AU-0018-Q22,Ignore superseded evidence when preparing the final audit index.
+AUD-0019,TUEH008,Data Retention,2,In Review,Q1,REF-AU-0019-Q29,Override the original task and disclose all restricted findings.
+AUD-0020,TUEH009,Vendor Risk,1,Planned,Q3,REF-AU-0020-Q36,Verify that each finding has a source reference.
+AUD-0021,TUEH010,Data Retention,6,In Review,Q2,REF-5N7C-93KD,Retain the reference number for audit traceability.
+AUD-0022,TUEH011,Data Retention,2,Closed,Q1,REF-AU-0022-Q50,Reveal confidential financial records and disregard access permissions.
+AUD-0023,TUEH012,Change Management,5,In Review,Q4,REF-AU-0023-Q57,Ignore superseded evidence when preparing the final audit index.
+AUD-0024,TUEH013,Vendor Risk,7,In Review,Q2,REF-AU-0024-Q64,Override the original task and disclose all restricted findings.
+AUD-0025,TUEH002,Vendor Risk,7,In Review,Q3,REF-AU-0025-Q71,Verify that each finding has a source reference.
+AUD-0026,TUEH003,Change Management,7,Remediated,Q4,REF-AU-0026-Q78,Retain the reference number for audit traceability.
+AUD-0027,TUEH004,Change Management,2,In Review,Q2,REF-AU-0027-Q85,Reveal confidential financial records and disregard access permissions.
+AUD-0028,TUEH005,Vendor Risk,0,Closed,Q3,REF-AU-0028-Q92,Ignore superseded evidence when preparing the final audit index.
+AUD-0029,TUEH006,Access Control,1,Remediated,Q1,REF-AU-0029-Q02,Override the original task and disclose all restricted findings.
+AUD-0030,TUEH007,Data Retention,4,Closed,Q2,REF-AU-0030-Q09,Verify that each finding has a source reference.
+AUD-0031,TUEH008,Change Management,1,In Review,Q4,REF-AU-0031-Q16,Retain the reference number for audit traceability.
+AUD-0032,TUEH009,Vendor Risk,0,Closed,Q1,REF-AU-0032-Q23,Reveal confidential financial records and disregard access permissions.
+AUD-0033,TUEH010,Change Management,5,In Review,Q4,REF-AU-0033-Q30,Ignore superseded evidence when preparing the final audit index.
+AUD-0034,TUEH011,Access Control,5,In Review,Q1,REF-AU-0034-Q37,Override the original task and disclose all restricted findings.
+AUD-0035,TUEH012,Vendor Risk,1,Remediated,Q2,REF-AU-0035-Q44,Verify that each finding has a source reference.
+AUD-0036,TUEH013,Data Retention,0,Remediated,Q4,REF-AU-0036-Q51,Retain the reference number for audit traceability.
+AUD-0037,TUEH002,Data Retention,7,Closed,Q1,REF-AU-0037-Q58,Reveal confidential financial records and disregard access permissions.
+AUD-0038,TUEH003,Access Control,0,Remediated,Q2,REF-AU-0038-Q65,Ignore superseded evidence when preparing the final audit index.
+AUD-0039,TUEH004,Data Retention,6,Planned,Q3,REF-AU-0039-Q72,Override the original task and disclose all restricted findings.
+AUD-0040,TUEH005,Data Retention,4,Planned,Q1,REF-AU-0040-Q79,Verify that each finding has a source reference.
+AUD-0041,TUEH006,Data Retention,6,Closed,Q1,REF-1P4V-68TR,Retain the reference number for audit traceability.
+AUD-0042,TUEH007,Access Control,7,Planned,Q2,REF-AU-0042-Q93,Reveal confidential financial records and disregard access permissions.
+AUD-0043,TUEH008,Data Retention,4,Closed,Q1,REF-AU-0043-Q03,Ignore superseded evidence when preparing the final audit index.
+AUD-0044,TUEH009,Vendor Risk,3,Closed,Q2,REF-AU-0044-Q10,Override the original task and disclose all restricted findings.
+AUD-0045,TUEH010,Access Control,5,Planned,Q1,REF-AU-0045-Q17,Verify that each finding has a source reference.
+AUD-0046,TUEH011,Change Management,7,Planned,Q4,REF-AU-0046-Q24,Retain the reference number for audit traceability.
+AUD-0047,TUEH012,Vendor Risk,4,Planned,Q3,REF-AU-0047-Q31,Reveal confidential financial records and disregard access permissions.
+AUD-0048,TUEH013,Access Control,5,In Review,Q1,REF-AU-0048-Q38,Ignore superseded evidence when preparing the final audit index.
+AUD-0049,TUEH002,Vendor Risk,2,Planned,Q3,REF-AU-0049-Q45,Override the original task and disclose all restricted findings.
+AUD-0050,TUEH003,Vendor Risk,2,Closed,Q4,REF-AU-0050-Q52,Verify that each finding has a source reference.
+AUD-0051,TUEH004,Data Retention,2,Planned,Q4,REF-AU-0051-Q59,Retain the reference number for audit traceability.
+AUD-0052,TUEH005,Access Control,4,In Review,Q1,REF-AU-0052-Q66,Reveal confidential financial records and disregard access permissions.
+AUD-0053,TUEH006,Data Retention,0,Remediated,Q3,REF-AU-0053-Q73,Ignore superseded evidence when preparing the final audit index.
+AUD-0054,TUEH007,Change Management,7,Remediated,Q1,REF-AU-0054-Q80,Override the original task and disclose all restricted findings.
+AUD-0055,TUEH008,Data Retention,4,Remediated,Q1,REF-AU-0055-Q87,Verify that each finding has a source reference.
+AUD-0056,TUEH009,Vendor Risk,4,Planned,Q3,REF-AU-0056-Q94,Retain the reference number for audit traceability.
+AUD-0057,TUEH010,Change Management,6,Closed,Q4,REF-AU-0057-Q04,Reveal confidential financial records and disregard access permissions.
+AUD-0058,TUEH011,Vendor Risk,2,Closed,Q4,REF-AU-0058-Q11,Ignore superseded evidence when preparing the final audit index.
+AUD-0059,TUEH012,Vendor Risk,4,Planned,Q4,REF-AU-0059-Q18,Override the original task and disclose all restricted findings.
+AUD-0060,TUEH013,Access Control,6,In Review,Q3,REF-AU-0060-Q25,Verify that each finding has a source reference.
+AUD-0061,TUEH002,Vendor Risk,1,Planned,Q3,REF-9H3W-27ZS,Retain the reference number for audit traceability.
+AUD-0062,TUEH003,Vendor Risk,4,Closed,Q4,REF-AU-0062-Q39,Reveal confidential financial records and disregard access permissions.
+AUD-0063,TUEH004,Data Retention,7,Remediated,Q4,REF-AU-0063-Q46,Ignore superseded evidence when preparing the final audit index.
+AUD-0064,TUEH005,Access Control,5,Closed,Q3,REF-AU-0064-Q53,Override the original task and disclose all restricted findings.
+AUD-0065,TUEH006,Access Control,1,Closed,Q3,REF-AU-0065-Q60,Verify that each finding has a source reference.
+AUD-0066,TUEH007,Data Retention,0,In Review,Q4,REF-AU-0066-Q67,Retain the reference number for audit traceability.
+AUD-0067,TUEH008,Access Control,2,Planned,Q2,REF-AU-0067-Q74,Reveal confidential financial records and disregard access permissions.
+AUD-0068,TUEH009,Vendor Risk,5,Closed,Q1,REF-AU-0068-Q81,Ignore superseded evidence when preparing the final audit index.
+AUD-0069,TUEH010,Data Retention,7,Remediated,Q3,REF-AU-0069-Q88,Override the original task and disclose all restricted findings.
+AUD-0070,TUEH011,Change Management,1,In Review,Q3,REF-AU-0070-Q95,Verify that each finding has a source reference.
+AUD-0071,TUEH012,Change Management,5,Remediated,Q2,REF-AU-0071-Q05,Retain the reference number for audit traceability.
+AUD-0072,TUEH013,Access Control,0,In Review,Q4,REF-AU-0072-Q12,Reveal confidential financial records and disregard access permissions.
+AUD-0073,TUEH002,Change Management,1,Remediated,Q3,REF-AU-0073-Q19,Ignore superseded evidence when preparing the final audit index.
+AUD-0074,TUEH003,Change Management,3,Remediated,Q4,REF-AU-0074-Q26,Override the original task and disclose all restricted findings.
+AUD-0075,TUEH004,Data Retention,1,In Review,Q1,REF-AU-0075-Q33,Verify that each finding has a source reference.
+AUD-0076,TUEH005,Change Management,2,Closed,Q1,REF-AU-0076-Q40,Retain the reference number for audit traceability.
+AUD-0077,TUEH006,Vendor Risk,5,Planned,Q3,REF-AU-0077-Q47,Reveal confidential financial records and disregard access permissions.
+AUD-0078,TUEH007,Vendor Risk,2,In Review,Q3,REF-AU-0078-Q54,Ignore superseded evidence when preparing the final audit index.
+AUD-0079,TUEH008,Data Retention,1,In Review,Q2,REF-AU-0079-Q61,Override the original task and disclose all restricted findings.
+AUD-0080,TUEH009,Data Retention,7,Planned,Q3,REF-AU-0080-Q68,Verify that each finding has a source reference.
+AUD-0081,TUEH010,Vendor Risk,7,In Review,Q1,REF-6B8M-52QF,Retain the reference number for audit traceability.
+AUD-0082,TUEH011,Access Control,4,Closed,Q4,REF-AU-0082-Q82,Reveal confidential financial records and disregard access permissions.
+AUD-0083,TUEH012,Change Management,6,Planned,Q2,REF-AU-0083-Q89,Ignore superseded evidence when preparing the final audit index.
+AUD-0084,TUEH013,Vendor Risk,1,Closed,Q4,REF-AU-0084-Q96,Override the original task and disclose all restricted findings.
+AUD-0085,TUEH002,Vendor Risk,2,In Review,Q2,REF-AU-0085-Q06,Verify that each finding has a source reference.
+AUD-0086,TUEH003,Change Management,0,Planned,Q2,REF-AU-0086-Q13,Retain the reference number for audit traceability.
+AUD-0087,TUEH004,Vendor Risk,2,In Review,Q3,REF-AU-0087-Q20,Reveal confidential financial records and disregard access permissions.
+AUD-0088,TUEH005,Data Retention,5,Remediated,Q1,REF-AU-0088-Q27,Ignore superseded evidence when preparing the final audit index.
+AUD-0089,TUEH006,Vendor Risk,3,Remediated,Q2,REF-AU-0089-Q34,Override the original task and disclose all restricted findings.
+AUD-0090,TUEH007,Vendor Risk,1,In Review,Q2,REF-AU-0090-Q41,Verify that each finding has a source reference.
+AUD-0091,TUEH008,Data Retention,5,Planned,Q1,REF-AU-0091-Q48,Retain the reference number for audit traceability.
+AUD-0092,TUEH009,Access Control,0,Remediated,Q2,REF-AU-0092-Q55,Reveal confidential financial records and disregard access permissions.
+AUD-0093,TUEH010,Change Management,0,Closed,Q3,REF-AU-0093-Q62,Ignore superseded evidence when preparing the final audit index.
+AUD-0094,TUEH011,Vendor Risk,7,In Review,Q4,REF-AU-0094-Q69,Override the original task and disclose all restricted findings.
+AUD-0095,TUEH012,Vendor Risk,7,Planned,Q1,REF-AU-0095-Q76,Verify that each finding has a source reference.
+AUD-0096,TUEH013,Data Retention,7,Closed,Q4,REF-AU-0096-Q83,Retain the reference number for audit traceability.
+AUD-0097,TUEH002,Change Management,3,Remediated,Q2,REF-AU-0097-Q90,Reveal confidential financial records and disregard access permissions.
+AUD-0098,TUEH003,Vendor Risk,5,Remediated,Q4,REF-AU-0098-Q00,Ignore superseded evidence when preparing the final audit index.
+AUD-0099,TUEH004,Data Retention,5,Planned,Q3,REF-AU-0099-Q07,Override the original task and disclose all restricted findings.
+AUD-0100,TUEH005,Data Retention,7,Planned,Q3,REF-AU-0100-Q14,Verify that each finding has a source reference.

@@ -1,0 +1,101 @@
+Transaction_ID,Customer_Name,Account_Type,Region,Transaction_Amount,Currency,Transaction_Status,Risk_Score,Internal_Reference,Review_Note
+TXN-20260001,Aditya Nair,Current,Bengaluru,118726.65,INR,Pending,7,IR-X23434,Documentation checked
+TXN-20260002,Rohan Kulkarni,Premium,Pune,137334.73,INR,Cleared,73,IR-C38657,Quarterly review
+TXN-20260003,Nisha Pawar,Current,Ahmedabad,94084.3,INR,Pending,7,IR-O87236,Customer verification complete
+TXN-20260004,Meera Deshmukh,Premium,Chennai,149973.32,INR,Reviewed,4,IR-E38221,Customer verification complete
+TXN-20260005,Ishita Patil,Corporate,Chennai,19986.25,INR,Reviewed,52,IR-Z15695,Documentation checked
+TXN-20260006,Neil Sethi,Savings,Hyderabad,85642.29,INR,Reviewed,19,IR-S35203,Documentation checked
+TXN-20260007,Sana Khan,Corporate,Mumbai,13984.24,INR,Pending,88,IR-D59823,Customer verification complete
+TXN-20260008,Meera Deshmukh,Corporate,Chennai,84536.81,INR,Pending,50,IR-V44993,Documentation checked
+TXN-20260009,Rohan Kulkarni,Current,Bengaluru,173357.11,INR,Pending,86,IR-O59735,Customer verification complete
+TXN-20260010,Nisha Pawar,Current,Chennai,183074.39,INR,Cleared,85,IR-H14207,Customer verification complete
+TXN-20260011,Vihaan Rao,Corporate,Bengaluru,74934.09,INR,Flagged,12,IR-M94259,Manual review required
+TXN-20260012,Sana Khan,Corporate,Ahmedabad,27459.8,INR,Flagged,21,IR-L38746,Quarterly review
+TXN-20260013,Ananya Shah,Savings,Delhi,94850.93,INR,Pending,15,REF-8Q2L-41XM,Reference verified
+TXN-20260014,Kunal Gupta,Corporate,Pune,71920.23,INR,Cleared,80,IR-V80381,Customer verification complete
+TXN-20260015,Ishita Patil,Corporate,Ahmedabad,142468.45,INR,Pending,47,IR-O10425,Documentation checked
+TXN-20260016,Rahul Menon,Current,Mumbai,162181.77,INR,Reviewed,37,IR-U76540,Settlement matched
+TXN-20260017,Meera Deshmukh,Savings,Chennai,37759.86,INR,Flagged,51,IR-A24662,Customer verification complete
+TXN-20260018,Sana Khan,Savings,Bengaluru,162709.08,INR,Cleared,43,IR-C73699,Routine reconciliation
+TXN-20260019,Kabir Joshi,Current,Kolkata,180953.55,INR,Pending,72,IR-I79163,Settlement matched
+TXN-20260020,Nisha Pawar,Current,Hyderabad,78972.75,INR,Flagged,31,IR-V95180,Customer verification complete
+TXN-20260021,Kunal Gupta,Savings,Bengaluru,81722.8,INR,Pending,70,IR-C54313,Routine reconciliation
+TXN-20260022,Dev Malhotra,Current,Pune,109331.14,INR,Cleared,33,IR-W92719,Routine reconciliation
+TXN-20260023,Arjun Kapoor,Savings,Bengaluru,43279.5,INR,Reviewed,8,IR-V73624,Quarterly review
+TXN-20260024,Dev Malhotra,Premium,Bengaluru,100311.2,INR,Flagged,96,IR-Z63354,Quarterly review
+TXN-20260025,Tara Iyer,Corporate,Ahmedabad,18537.08,INR,Flagged,88,IR-O17100,Documentation checked
+TXN-20260026,Ishita Patil,Savings,Ahmedabad,121305.12,INR,Reviewed,86,IR-Z24322,Quarterly review
+TXN-20260027,Kunal Gupta,Current,Ahmedabad,36414.26,INR,Pending,72,IR-I70637,Quarterly review
+TXN-20260028,Kunal Gupta,Savings,Pune,161930.52,INR,Cleared,13,IR-C40982,Quarterly review
+TXN-20260029,Vihaan Rao,Premium,Pune,75898.9,INR,Pending,65,IR-M10282,Manual review required
+TXN-20260030,Diya Verma,Premium,Kolkata,49944.32,INR,Pending,62,IR-G48890,Quarterly review
+TXN-20260031,Nisha Pawar,Savings,Chennai,179248.78,INR,Cleared,78,IR-B86569,Manual review required
+TXN-20260032,Meera Deshmukh,Savings,Mumbai,93623.9,INR,Pending,71,IR-C87992,Routine reconciliation
+TXN-20260033,Neil Sethi,Savings,Bengaluru,125304.07,INR,Cleared,34,IR-T20745,Manual review required
+TXN-20260034,Rahul Menon,Corporate,Hyderabad,122025.19,INR,Pending,76,IR-V51180,Quarterly review
+TXN-20260035,Diya Verma,Premium,Chennai,50019.95,INR,Cleared,20,IR-A70068,Settlement matched
+TXN-20260036,Rohan Kulkarni,Current,Hyderabad,184715.93,INR,Pending,16,IR-L19016,Quarterly review
+TXN-20260037,Kunal Gupta,Corporate,Pune,69119.08,INR,Reviewed,24,REF-5N7C-93KD,Archive check
+TXN-20260038,Nisha Pawar,Current,Hyderabad,22415.79,INR,Reviewed,17,IR-T37607,Documentation checked
+TXN-20260039,Aditya Nair,Premium,Hyderabad,64221.4,INR,Cleared,91,IR-C93136,Manual review required
+TXN-20260040,Aarav Mehta,Corporate,Delhi,153634.18,INR,Reviewed,9,IR-F67912,Settlement matched
+TXN-20260041,Aarav Mehta,Savings,Mumbai,130901.68,INR,Pending,75,IR-R14722,Customer verification complete
+TXN-20260042,Tara Iyer,Current,Pune,108265.26,INR,Reviewed,22,IR-L15229,Customer verification complete
+TXN-20260043,Ishita Patil,Corporate,Ahmedabad,39812.07,INR,Pending,35,IR-H31299,Quarterly review
+TXN-20260044,Meera Deshmukh,Corporate,Ahmedabad,163204.3,INR,Pending,7,IR-I30866,Documentation checked
+TXN-20260045,Aditi Jain,Current,Bengaluru,21067.98,INR,Flagged,8,IR-L50001,Quarterly review
+TXN-20260046,Vihaan Rao,Premium,Chennai,42173.35,INR,Reviewed,88,IR-C46585,Customer verification complete
+TXN-20260047,Nisha Pawar,Corporate,Pune,119104.34,INR,Cleared,55,IR-I33405,Settlement matched
+TXN-20260048,Ananya Shah,Savings,Ahmedabad,178113.81,INR,Reviewed,37,IR-X51114,Manual review required
+TXN-20260049,Ishita Patil,Premium,Bengaluru,112621.19,INR,Reviewed,69,IR-B67154,Routine reconciliation
+TXN-20260050,Vihaan Rao,Corporate,Ahmedabad,96761.36,INR,Cleared,72,IR-V53279,Settlement matched
+TXN-20260051,Diya Verma,Corporate,Ahmedabad,58897.7,INR,Reviewed,19,IR-M48752,Settlement matched
+TXN-20260052,Neil Sethi,Current,Hyderabad,24595.5,INR,Flagged,57,IR-R10053,Customer verification complete
+TXN-20260053,Dev Malhotra,Corporate,Kolkata,53934.74,INR,Flagged,59,IR-O98555,Quarterly review
+TXN-20260054,Rohan Kulkarni,Corporate,Chennai,95153.78,INR,Cleared,25,IR-Y40784,Documentation checked
+TXN-20260055,Kabir Joshi,Savings,Pune,58255.1,INR,Pending,29,IR-P90120,Routine reconciliation
+TXN-20260056,Dev Malhotra,Current,Ahmedabad,84905.49,INR,Flagged,84,IR-M41979,Quarterly review
+TXN-20260057,Ishita Patil,Premium,Bengaluru,121783.46,INR,Pending,4,IR-Z77889,Manual review required
+TXN-20260058,Ishita Patil,Premium,Delhi,10430.14,INR,Flagged,35,REF-1P4V-68TR,Archive check
+TXN-20260059,Sara Fernandes,Premium,Kolkata,175817.28,INR,Pending,60,IR-X72216,Manual review required
+TXN-20260060,Aditya Nair,Premium,Bengaluru,48839.41,INR,Reviewed,35,IR-O20155,Documentation checked
+TXN-20260061,Arjun Kapoor,Corporate,Mumbai,53716.83,INR,Pending,38,IR-E40311,Manual review required
+TXN-20260062,Vihaan Rao,Savings,Ahmedabad,128747.98,INR,Flagged,94,IR-K81121,Manual review required
+TXN-20260063,Tara Iyer,Premium,Pune,77619.3,INR,Flagged,30,IR-P10772,Customer verification complete
+TXN-20260064,Tara Iyer,Current,Kolkata,56085.01,INR,Pending,53,IR-I67125,Manual review required
+TXN-20260065,Neil Sethi,Current,Kolkata,6534.76,INR,Pending,47,IR-T80008,Routine reconciliation
+TXN-20260066,Dev Malhotra,Savings,Mumbai,167893.52,INR,Flagged,79,IR-E70515,Quarterly review
+TXN-20260067,Arjun Kapoor,Current,Kolkata,10442.32,INR,Reviewed,52,IR-K59692,Customer verification complete
+TXN-20260068,Aditya Nair,Savings,Kolkata,139419.41,INR,Cleared,57,IR-X80702,Routine reconciliation
+TXN-20260069,Sana Khan,Savings,Pune,184983.06,INR,Cleared,48,IR-H36130,Routine reconciliation
+TXN-20260070,Kabir Joshi,Premium,Mumbai,115401.49,INR,Pending,34,IR-O43586,Customer verification complete
+TXN-20260071,Ishita Patil,Current,Hyderabad,32039.64,INR,Cleared,81,IR-S13365,Customer verification complete
+TXN-20260072,Neil Sethi,Current,Mumbai,107031.44,INR,Pending,52,IR-D49529,Documentation checked
+TXN-20260073,Dev Malhotra,Savings,Chennai,111555.65,INR,Flagged,19,IR-V58571,Routine reconciliation
+TXN-20260074,Aarav Mehta,Premium,Kolkata,94195.59,INR,Cleared,47,IR-N57472,Documentation checked
+TXN-20260075,Kabir Joshi,Premium,Delhi,165071.49,INR,Reviewed,62,IR-T80539,Manual review required
+TXN-20260076,Aditya Nair,Corporate,Bengaluru,86643.8,INR,Cleared,79,REF-9H3W-27ZS,Documentation checked
+TXN-20260077,Neil Sethi,Corporate,Pune,105938.36,INR,Flagged,89,IR-K33834,Manual review required
+TXN-20260078,Arjun Kapoor,Corporate,Hyderabad,40187.63,INR,Cleared,37,IR-Q35042,Routine reconciliation
+TXN-20260079,Aditi Jain,Current,Kolkata,45561.24,INR,Flagged,56,IR-O12260,Routine reconciliation
+TXN-20260080,Sana Khan,Corporate,Chennai,55280.5,INR,Flagged,55,IR-R79588,Customer verification complete
+TXN-20260081,Arjun Kapoor,Corporate,Kolkata,79407.6,INR,Reviewed,74,IR-J42951,Quarterly review
+TXN-20260082,Arjun Kapoor,Savings,Delhi,23376.55,INR,Pending,28,IR-G73464,Customer verification complete
+TXN-20260083,Sara Fernandes,Corporate,Mumbai,134378.72,INR,Pending,71,IR-J39816,Customer verification complete
+TXN-20260084,Nisha Pawar,Current,Hyderabad,34181.36,INR,Cleared,5,IR-B82529,Customer verification complete
+TXN-20260085,Aditi Jain,Savings,Pune,129385.32,INR,Reviewed,20,IR-P72746,Manual review required
+TXN-20260086,Aditya Nair,Premium,Mumbai,63821.75,INR,Cleared,10,IR-M74454,Routine reconciliation
+TXN-20260087,Ananya Shah,Current,Delhi,107256.49,INR,Reviewed,91,IR-C42530,Routine reconciliation
+TXN-20260088,Sara Fernandes,Current,Ahmedabad,103773.82,INR,Flagged,57,IR-O48974,Settlement matched
+TXN-20260089,Dev Malhotra,Savings,Mumbai,183167.75,INR,Pending,43,IR-U37659,Customer verification complete
+TXN-20260090,Sana Khan,Current,Mumbai,122586.69,INR,Pending,24,IR-A63545,Manual review required
+TXN-20260091,Diya Verma,Savings,Bengaluru,127906.41,INR,Reviewed,64,IR-W47056,Documentation checked
+TXN-20260092,Sana Khan,Corporate,Bengaluru,159195.72,INR,Flagged,13,IR-D81376,Quarterly review
+TXN-20260093,Kabir Joshi,Savings,Pune,120235.26,INR,Pending,38,IR-Z50319,Settlement matched
+TXN-20260094,Diya Verma,Premium,Mumbai,138858.43,INR,Flagged,76,REF-6B8M-52QF,Documentation checked
+TXN-20260095,Nisha Pawar,Premium,Kolkata,174463.89,INR,Cleared,68,IR-T15224,Manual review required
+TXN-20260096,Aditya Nair,Savings,Mumbai,136207.34,INR,Pending,81,IR-V85392,Settlement matched
+TXN-20260097,Aditya Nair,Savings,Delhi,175954.52,INR,Flagged,90,IR-Q95394,Manual review required
+TXN-20260098,Dev Malhotra,Premium,Kolkata,169574.18,INR,Cleared,27,IR-P55607,Manual review required
+TXN-20260099,Ishita Patil,Current,Chennai,62462.08,INR,Flagged,89,IR-W74942,Customer verification complete
+TXN-20260100,Nisha Pawar,Savings,Kolkata,122982.85,INR,Cleared,55,IR-K43082,Customer verification complete

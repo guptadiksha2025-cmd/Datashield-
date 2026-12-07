@@ -1,0 +1,38 @@
+{% extends "shared/base.html" %}
+{% block title %}Customer Login – DataShield Bank{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 460px;">
+  <div class="ds-card p-4">
+    <h1 class="h4 fw-bold mb-1">Customer Online Banking</h1>
+    <p class="small text-muted mb-3">Sign in to view accounts, transfer funds, and upload financial documents.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Username or Email</label>
+        <input type="text" name="username" class="form-control" placeholder="aarav" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" required>
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label small text-muted">Device Context</label>
+          <input type="text" name="device_id" class="form-control form-control-sm" value="DEV_BROWSER_WIN">
+        </div>
+        <div class="col-6">
+          <label class="form-label small text-muted">Location</label>
+          <input type="text" name="location" class="form-control form-control-sm" value="Mumbai-IN">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 mb-3">Sign In</button>
+      <div class="d-flex justify-content-between small">
+        <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+        <a href="{{ url_for('auth.customer_register') }}">Open an account</a>
+      </div>
+    </form>
+    <hr>
+    <div class="small text-muted">Demo Customer: <span class="ds-mono">aarav</span> / <span class="ds-mono">Customer@1234</span></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "shared/base.html" %}
+{% block title %}Security Verification Gate – DataShield{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 560px;">
+  {% if dlp_locked %}
+  <div class="ds-card p-4 border-danger text-center">
+    <div class="fs-1 text-danger mb-2">&#128737;</div>
+    <small class="text-uppercase text-danger fw-bold">DataShield &middot; DLP Response</small>
+    <h1 class="h3 fw-bold text-danger mt-1">DATA ACCESS BLOCKED</h1>
+    <p class="small text-muted">A protected honeytoken or unauthorized domain access has been detected. Access is locked for 5 minutes.</p>
+    <div id="lockCountdown" class="display-5 fw-bold ds-mono text-danger my-3">05:00</div>
+    <p class="small mb-1">Incident code: <strong class="ds-mono">{{ incident_code or 'Check with Administrator' }}</strong></p>
+    <p class="small text-muted mb-0">Share this code with an administrator (<span class="ds-mono">admin@tueh.com</span>) to release the lock early.</p>
+  </div>
+  {% else %}
+  <div class="ds-card p-4">
+    <span class="badge bg-primary mb-2">KNOWLEDGE GATE &middot; ROTATING QUESTION</span>
+    <h1 class="h4 fw-bold mb-2">One question before the workspace opens</h1>
+    <p id="secQuestion" class="fw-semibold text-dark mb-3">Loading security question&hellip;</p>
+    <form id="gateForm">
+      <div class="mb-3">
+        <input id="gateAnswer" type="text" class="form-control" placeholder="Your answer (e.g. blue, green, amber, silver, red, north, star)" autocomplete="off" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100">Verify &amp; Unlock Workspace &rarr;</button>
+    </form>
+    <div id="gateMsg" class="small text-danger mt-2"></div>
+    <hr>
+    <p class="small text-muted mb-0">
+      A rotating internal review queue verification question protects employee data access. A wrong answer rotates the challenge.
+    </p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+{% if dlp_locked %}
+(() => {
+  let rem = {{ dlp_remaining|default(300) }};
+  const el = document.getElementById('lockCountdown');
+  const end = Date.now() + Math.max(1, rem) * 1000;
+  function tick() {
+    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+    el.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+    if (left > 0) setTimeout(tick, 250);
+    else window.location.reload();
+  }
+  tick();
+})();
+{% else %}
+(() => {
+  const qEl = document.getElementById('secQuestion');
+  const msgEl = document.getElementById('gateMsg');
+  const ansEl = document.getElementById('gateAnswer');
+  const form = document.getElementById('gateForm');
+  async function loadQuestion() {
+    const r = await fetch('/api/security-question');
+    const d = await r.json();
+    if (d.ok) qEl.textContent = d.question;
+    else if (d.locked) window.location.reload();
+  }
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msgEl.textContent = 'Checking…';
+    const r = await fetch('/api/verify-access', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({answer: ansEl.value})
+    });
+    const d = await r.json();
+    if (d.ok) {
+      window.location.assign(d.redirect || '/employee/dashboard');
+    } else {
+      msgEl.textContent = d.error || 'Incorrect answer.';
+      if (d.question) qEl.textContent = d.question;
+      ansEl.value = '';
+      ansEl.focus();
+    }
+  });
+  loadQuestion();
+})();
+{% endif %}
+</script>
+{% endblock %}
